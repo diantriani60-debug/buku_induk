@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buku Induk Santri Interaktif</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Amiri (Arab), Playfair Display (Elegan), Outfit (Modern) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        arabic: ['Amiri', 'serif'],
+                        display: ['Playfair Display', 'serif'],
+                        sans: ['Outfit', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Latar belakang pola geometris Islami halus */
+        .islamic-pattern {
+            background-color: #f4f7f5;
+            background-image:
+                radial-gradient(circle at 25px 25px, rgba(16, 185, 129, 0.08) 2%, transparent 0%),
+                radial-gradient(circle at 75px 75px, rgba(217, 119, 6, 0.06) 2%, transparent 0%);
+            background-size: 100px 100px;
+        }
+        /* Pola pada header */
+        .header-pattern {
+            background: linear-gradient(135deg, #064e3b 0%, #0f766e 50%, #115e59 100%);
+            position: relative;
+        }
+        .header-pattern::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            opacity: 0.12;
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23fbbf24' fill-opacity='1'%3E%3Cpath d='M30 0l7.5 12.5L50 15l-7.5 12.5L50 40l-12.5 2.5L30 55l-7.5-12.5L10 40l7.5-12.5L10 15l12.5-2.5L30 0zm0 12l-4.5 7.5L18 21l4.5 7.5L18 36l7.5 1.5L30 45l4.5-7.5L42 36l-4.5-7.5L42 21l-7.5-1.5L30 12z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            pointer-events: none;
+        }
+        /* Scrollbar halus */
+        .custom-scroll::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: #e2e8f0;
+            border-radius: 9999px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #0d9488, #059669);
+            border-radius: 9999px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(180deg, #0f766e, #047857);
+        }
+        /* Animasi kartu & modal */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-up {
+            animation: fadeUp 0.35s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="h-screen overflow-hidden flex flex-col font-sans text-slate-800 islamic-pattern">
+
+    <!-- HEADER STATIS -->
+    <header class="header-pattern shrink-0 shadow-lg border-b-4 border-amber-400 z-30">
+        <div class="relative max-w-7xl mx-auto px-3 sm:px-6 py-2.5 sm:py-4 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-gradient-to-br from-amber-300 to-amber-500 text-emerald-950 flex items-center justify-center shadow-md border border-amber-200 shrink-0">
+                    <i class="fa-solid fa-book-quran text-base sm:text-xl"></i>
+                </div>
+                <div class="text-left min-w-0">
+                    <p class="font-arabic text-amber-200 text-xs sm:text-base leading-none tracking-wide mb-0.5 truncate">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
+                    <h1 class="font-display text-base sm:text-2xl font-bold text-white tracking-tight leading-tight truncate">
+                        Buku Induk Santri <span class="text-amber-300 italic hidden sm:inline">Interaktif</span>
+                    </h1>
+                </div>
+            </div>
+            <div class="flex items-center gap-1.5 sm:gap-2 text-[10px] sm:text-sm text-emerald-50 bg-white/10 backdrop-blur-sm px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full border border-white/20 shrink-0">
+                <i class="fa-solid fa-mosque text-amber-300"></i>
+                <span class="hidden sm:inline">Desa Talang Pangeran</span>
+                <span class="hidden md:inline text-amber-300">•</span>
+                <span class="font-medium whitespace-nowrap" id="headerCount">15 Santri</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- AREA KONTEN YANG MENGGULUNG -->
+    <main class="flex-1 overflow-y-auto custom-scroll">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3.5 sm:py-5 space-y-3.5 sm:space-y-5">
+
+            <!-- STATISTIK RINGKAS -->
+            <section class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
+                <div class="bg-white/90 backdrop-blur rounded-xl sm:rounded-2xl p-2.5 sm:p-3.5 shadow-sm border border-emerald-100 flex items-center gap-2.5 sm:gap-3">
+                    <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow-sm shrink-0">
+                        <i class="fa-solid fa-users text-sm sm:text-base"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <p class="text-[10px] sm:text-[11px] font-medium uppercase tracking-wider text-slate-500 truncate">Total Santri</p>
+                        <p class="text-lg sm:text-xl font-bold text-emerald-900 leading-tight" id="statTotal">0</p>
+                    </div>
+                </div>
+                <div class="bg-white/90 backdrop-blur rounded-xl sm:rounded-2xl p-2.5 sm:p-3.5 shadow-sm border border-amber-100 flex items-center gap-2.5 sm:gap-3">
+                    <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 text-white flex items-center justify-center shadow-sm shrink-0">
+                        <i class="fa-solid fa-layer-group text-sm sm:text-base"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <p class="text-[10px] sm:text-[11px] font-medium uppercase tracking-wider text-slate-500 truncate">Kelompok A</p>
+                        <p class="text-lg sm:text-xl font-bold text-amber-700 leading-tight" id="statKelompokA">0</p>
+                    </div>
+                </div>
+                <div class="bg-white/90 backdrop-blur rounded-xl sm:rounded-2xl p-2.5 sm:p-3.5 shadow-sm border border-sky-100 flex items-center gap-2.5 sm:gap-3">
+                    <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 text-white flex items-center justify-center shadow-sm shrink-0">
+                        <i class="fa-solid fa-shapes text-sm sm:text-base"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <p class="text-[10px] sm:text-[11px] font-medium uppercase tracking-wider text-slate-500 truncate">Kelompok B</p>
+                        <p class="text-lg sm:text-xl font-bold text-sky-700 leading-tight" id="statKelompokB">0</p>
+                    </div>
+                </div>
+                <div class="bg-white/90 backdrop-blur rounded-xl sm:rounded-2xl p-2.5 sm:p-3.5 shadow-sm border border-rose-100 flex items-center gap-2.5 sm:gap-3">
+                    <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-gradient-to-br from-rose-500 to-purple-600 text-white flex items-center justify-center shadow-sm shrink-0">
+                        <i class="fa-solid fa-graduation-cap text-sm sm:text-base"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <p class="text-[10px] sm:text-[11px] font-medium uppercase tracking-wider text-slate-500 truncate">Jenjang Kelas</p>
+                        <p class="text-lg sm:text-xl font-bold text-rose-700 leading-tight" id="statKelas">0</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PANEL PENCARIAN & FILTER -->
+            <section class="bg-white/90 backdrop-blur rounded-xl sm:rounded-2xl p-3 sm:p-3.5 shadow-sm border border-emerald-100/80 flex flex-col md:flex-row gap-2.5 sm:gap-3 items-stretch md:items-center justify-between">
+                <div class="relative flex-1">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-emerald-600 text-sm"></i>
+                    <input type="text" id="searchInput" placeholder="Cari nama, NIK, orang tua, alamat..."
+                        class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent bg-slate-50/70">
+                </div>
+                <div class="flex items-center gap-2">
+                    <select id="filterKelas" class="flex-1 md:flex-none text-xs sm:text-sm px-2.5 sm:px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/70 focus:outline-none focus:ring-2 focus:ring-emerald-500 min-w-0">
+                        <option value="">Semua Kelas</option>
+                    </select>
+                    <select id="filterKelompok" class="flex-1 md:flex-none text-xs sm:text-sm px-2.5 sm:px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/70 focus:outline-none focus:ring-2 focus:ring-emerald-500 min-w-0">
+                        <option value="">Semua Klp</option>
+                        <option value="A">Kelompok A</option>
+                        <option value="B">Kelompok B</option>
+                    </select>
+                    <div class="flex rounded-xl overflow-hidden border border-slate-200 bg-slate-100 p-0.5 shrink-0">
+                        <button id="btnGrid" title="Tampilan Kartu" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-600 text-white transition">
+                            <i class="fa-solid fa-grip"></i>
+                        </button>
+                        <button id="btnTable" title="Tampilan Tabel" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-emerald-700 transition">
+                            <i class="fa-solid fa-table-list"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAMPILAN KARTU (GRID PADAT 4 KOLOM) -->
+            <section id="gridView" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5"></section>
+
+            <!-- TAMPILAN TABEL -->
+            <section id="tableView" class="hidden bg-white rounded-2xl shadow-sm border border-emerald-100 overflow-hidden">
+                <div class="overflow-x-auto custom-scroll">
+                    <table class="w-full text-left text-sm whitespace-nowrap">
+                        <thead class="bg-gradient-to-r from-emerald-800 to-teal-700 text-white text-xs uppercase tracking-wider">
+                            <tr>
+                                <th class="px-4 py-3">Santri</th>
+                                <th class="px-4 py-3">NIK</th>
+                                <th class="px-4 py-3">Kelas / Klp</th>
+                                <th class="px-4 py-3">Tgl Lahir</th>
+                                <th class="px-4 py-3">Orang Tua</th>
+                                <th class="px-4 py-3 text-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- PESAN KOSONG -->
+            <div id="emptyState" class="hidden text-center py-12 bg-white/80 rounded-2xl border border-dashed border-emerald-200">
+                <i class="fa-solid fa-folder-open text-4xl text-emerald-300 mb-3"></i>
+                <p class="font-display text-lg text-slate-700 font-semibold">Data santri tidak ditemukan</p>
+                <p class="text-sm text-slate-500">Coba ubah kata kunci pencarian atau reset filter.</p>
+            </div>
+
+            <!-- FOOTER -->
+            <footer class="pt-4 pb-6 text-center text-xs text-slate-500">
+                <p class="font-arabic text-base text-emerald-800 mb-1">جَزَاكُمُ اللَّهُ خَيْرًا كَثِيرًا</p>
+                <p>Buku Induk Santri Interaktif • Desa Talang Pangeran • Data terkelola secara rapi &amp; responsif</p>
+            </footer>
+        </div>
+    </main>
+
+    <!-- MODAL DETAIL BIODATA SANTRI -->
+    <div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center p-2.5 sm:p-4 bg-slate-900/60 backdrop-blur-sm">
+        <div class="bg-white w-full max-w-2xl rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col animate-fade-up">
+            <!-- Header Modal -->
+            <div id="modalHeader" class="p-4 sm:p-5 text-white relative flex items-center gap-3 sm:gap-4 shrink-0">
+                <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-xl sm:rounded-2xl p-1 bg-white/30 backdrop-blur-sm shrink-0 shadow-lg">
+                    <img id="modalPhoto" src="" alt="Foto Santri" class="w-full h-full object-cover rounded-lg sm:rounded-xl bg-white">
+                </div>
+                <div class="flex-1 min-w-0">
+                    <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                        <span id="modalKelas" class="text-[10px] sm:text-[11px] font-semibold bg-white/20 backdrop-blur px-2 sm:px-2.5 py-0.5 rounded-full"></span>
+                        <span id="modalKelompok" class="text-[10px] sm:text-[11px] font-semibold bg-amber-300 text-emerald-950 px-2 sm:px-2.5 py-0.5 rounded-full"></span>
+                    </div>
+                    <h2 id="modalNama" class="font-display text-lg sm:text-2xl font-bold truncate"></h2>
+                    <p id="modalNik" class="text-[11px] sm:text-xs text-white/90 font-mono mt-0.5 truncate"></p>
+                </div>
+                <button onclick="closeModal()" class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/20 hover:bg-white/30 text-white flex items-center justify-center transition shrink-0">
+                    <i class="fa-solid fa-xmark text-base sm:text-lg"></i>
+                </button>
+            </div>
+            <!-- Isi Modal -->
+            <div class="p-3.5 sm:p-5 overflow-y-auto custom-scroll space-y-3 sm:space-y-4 text-xs sm:text-sm">
+                <!-- Identitas Santri -->
+                <div class="bg-emerald-50/60 rounded-2xl p-4 border border-emerald-100">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-800 mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-id-card"></i> Identitas Santri
+                    </h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="modalIdentitas"></div>
+                </div>
+                <!-- Data Ayah & Ibu -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="bg-sky-50/60 rounded-2xl p-4 border border-sky-100">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-sky-800 mb-3 flex items-center gap-2">
+                            <i class="fa-solid fa-person"></i> Data Ayah
+                        </h3>
+                        <div class="space-y-2" id="modalAyah"></div>
+                    </div>
+                    <div class="bg-rose-50/60 rounded-2xl p-4 border border-rose-100">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-rose-800 mb-3 flex items-center gap-2">
+                            <i class="fa-solid fa-person-dress"></i> Data Ibu
+                        </h3>
+                        <div class="space-y-2" id="modalIbu"></div>
+                    </div>
+                </div>
+                <!-- Alamat & Tautan Drive -->
+                <div class="bg-amber-50/70 rounded-2xl p-4 border border-amber-200/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-amber-800 mb-0.5"><i class="fa-solid fa-location-dot mr-1"></i> Alamat Tempat Tinggal</p>
+                        <p id="modalAlamat" class="text-slate-800 font-medium"></p>
+                    </div>
+                    <a id="modalDriveLink" href="#" target="_blank" rel="noopener noreferrer"
+                       class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold shadow-sm transition shrink-0">
+                        <i class="fa-brands fa-google-drive"></i> Buka Foto Asli
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data lengkap 15 santri
+        const dataSantri = [
+            {
+                capWaktu: "27/12/2026 18:16:36",
+                nama: "Qirani Putri",
+                foto: "https://drive.google.com/open?id=1qEmlXp_qdEU9Xdgsu2kBsklkPkPojg5c",
+                nik: "1602235806180001",
+                tempatLahir: "Talang Pangeran",
+                tanggalLahir: "18/06/2018",
+                kelas: "3 SD",
+                kelompok: "A",
+                diterima: "15/07/2026",
+                namaAyah: "Darmawi Husni",
+                nikAyah: "1602025502900001",
+                tahunLahirAyah: "1989",
+                pendidikanAyah: "S2",
+                pekerjaanAyah: "PNS",
+                namaIbu: "Yesi Ratnasari",
+                nikIbu: "1602234108920001",
+                tahunLahirIbu: "1992",
+                pendidikanIbu: "S1/D4",
+                alamat: "Kampung 3 Desa Talang Pangeran"
+            },
+            {
+                capWaktu: "27/12/2026 18:32:58",
+                nama: "Aqila Mutiara Ramadhan",
+                foto: "https://drive.google.com/open?id=10uApM5NjJ9mPz1o9mm7Iv_jZWgdMgA8p",
+                nik: "1602234806170001",
+                tempatLahir: "Kayuagung",
+                tanggalLahir: "08/06/2017",
+                kelas: "4 SD",
+                kelompok: "B",
+                diterima: "01/08/2026",
+                namaAyah: "Ilman",
+                nikAyah: "1602231004850002",
+                tahunLahirAyah: "1980",
+                pendidikanAyah: "SD/MI",
+                pekerjaanAyah: "Petani",
+                namaIbu: "Suryani",
+                nikIbu: "1602234711860001",
+                tahunLahirIbu: "1985",
+                pendidikanIbu: "S1/D4",
+                alamat: "Kampung 1 Desa Talang Pangeran"
+            },
+            {
+                capWaktu: "27/12/2026 18:53:33",
+                nama: "M. Zian Farizki",
+                foto: "https://drive.google.com/open?id=1yWFs8MnyXznGgntw-RNgOFMwb1K_m8uf",
+                nik: "1602230703190001",
+                tempatLahir: "Pedamaran",
+                tanggalLahir: "07/03/2019",
+                kelas: "2 SD",
+                kelompok: "B",
+                diterima: "15/07/2025",
+                namaAyah: "Zaenal Abidin",
+                nikAyah: "1607151501930001",
+                tahunLahirAyah: "1993",
+                pendidikanAyah: "SMA/MA/SMK",
+                pekerjaanAyah: "Wiraswasta",
+                namaIbu: "Nuzul Arlita",
+                nikIbu: "3214016403920008",
+                tahunLahirIbu: "1992",
+                pendidikanIbu: "SMA/MA/SMK",
+                alamat: "Kampung 1 Desa Talang Pangeran"
+            },
+            {
+                capWaktu: "27/12/2026 19:14:43",
+                nama: "Zacky Setiawan",
+                foto: "https://drive.google.com/open?id=11T_PvDr4erIlwX2E7cP0mdzqBvJbGHGe",
+                nik: "1602232601170001",
+                tempatLahir: "Kayuagung",
+                tanggalLahir: "26/01/2017",
+                kelas: "4 SD",
+                kelompok: "A",
+                diterima: "15/07/2025",
+                namaAyah: "Umiryadi",
+                nikAyah: "1602231608710001",
+                tahunLahirAyah: "1971",
+                pendidikanAyah: "SMA/MA/SMK",
+                pekerjaanAyah: "Petani",
+                namaIbu: "Evalina",
+                nikIbu: "1602235504790001",
+                tahunLahirIbu: "1979",
+                pendidikanIbu: "SMP/MTs",
+                alamat: "Kampung 1 Desa Talang Pangeran"
+            },
+            {
+                capWaktu: "27/12/2026 19:15:31",
+                nama: "Faiha Nada Zalfa",
+                foto: "https://drive.google.com/open?id=1yYagXWyBCRQBeu3YLCa-angMb_gF7_9F",
+                nik: "1692236203190003",
+                tempatLahir: "Kayuagung",
+                tanggalLahir: "22/03/2019",
+                kelas: "3 SD",
+                kelompok: "A",
+                diterima: "04/09/2026",
+                namaAyah: "Feriyadi",
+                nikAyah: "1602232401850001",
+                tahunLahirAyah: "1985",
+                pendidikanAyah: "SMA/MA/SMK",
+                pekerjaanAyah: "Karyawan Swasta",
+                namaIbu: "Farida",
+                nikIbu: "1602234705920002",
+                tahunLahirIbu: "1992",
+                pendidikanIbu: "SMP/MTs",
+                alamat: "Kampung 1 Desa Talang Pangeran"
+            },
+            {
+                capWaktu: "27/12/2026 19:15:52",
+                nama: "Alifa Febriani",
+                foto: "https://drive.google.com/open?id=1ZxeBXdxsWIFF3voKr5rJHxYxZOJjUFKh",
+                nik: "1602235702160001",
+                tempatLahir: "Ogan Komering Ilir",
+                tanggalLahir: "17/02/2017",
+                kelas: "5 SD",
+                kelompok: "B",
+                diterima: "13/07/2026",
+                namaAyah: "Muhalif Alm",
+                nikAyah: "1602234303860002",
+                tahunLahirAyah: "1986",
+                pendidikanAyah: "SD/MI",
+                pekerjaanAyah: "Petani",
+                namaIbu: "Isnani",
+                nikIbu: "1602234303860002",
+                tahunLahirIbu: "1986",
+                pendidikanIbu: "SMA/MA/SMK",
+                alamat: "Kampung 3 Desa Talang Pangeran"
+            },
+            {
+                capWaktu: "27/12/2026 19:19:04",
+                nama: "Lakeisha Farannisa Arief",
+                foto: "https://drive.google.com/open?id=1i09QOX2R4lKYYtOdBbFL0bkfxsR4yyq0",
+                nik: "1602235201150001",
+                tempatLahir: "Purwakarta",
+                tanggalLahir: "12/01/2015",
+                kelas: "6 SD",
+                kelompok: "B",
+                diterima: "15/07/2025",
+                namaAyah: "Arief Febriansyah",
+                nikAyah: "3214016711910007",
+                tahunLahirAyah: "1992",
+                pendidikanAyah: "SMA/MA/SMK",
+                pekerjaanAyah: "Petani",
+                namaIbu: "Sri Devi",
+                nikIbu: "1602236711910002",
+                tahunLahirIbu: "1991",
+                pendidikanIbu: "SMA/MA/SMK",
+                alamat: "Kampung 2 Desa Talang Pangeran"
+            },
+            {
+                capWaktu: "27/12/2026 19:29:27",
+                nama: "Nuraini Febrianti",
+                foto: "https://drive.google.com/open?id=1S7oNfKlMFEnqMGk9LI6yGPOhvHMXvHuv",
+                nik: "1602234902130002",
+                tempatLahir: "Kayuagung",
+                tanggalLahir: "09/05/2012",
+                kelas: "9 (3 SMP)",
+                kelompok: "A",
+                diterima: "15/07/2026",
+                namaAyah: "Carles",
+                nikAyah: "1602232402720001",
+                tahunLahirAyah: "1972",
+                pendidikanAyah: "SD/MI",
+                pekerjaanAyah: "Petani",
+                namaIbu: "Rukmini",
+                nikIbu: "1602236907730001",
+                tahunLahirIbu: "1973",
+                pendidikanIbu: "SMA/MA/SMK",
+                alamat: "Kampung 3 Desa Talang Pangeran"
+            },
+            {
+                capWaktu: "27/12/2026 19:31:11",
+                nama: "Muhammad Al Kahfi",
+                foto: "https://drive.google.com/open?id=1bXXwjdA5_zUHmwLtcgTkZeoSLB6DahJd",
+                nik: "1602233003180001",
+                tempatLahir: "Kayuagung",
+                tanggalLahir: "30/03/2018",
+                kelas: "3 SD",
+                kelompok: "A",
+                diterima: "15/07/2026",
+                namaAyah: "Adirin",
+                nikAyah: "1602231210900001",
+                tahunLahirAyah: "1990",
+                pendidikanAyah: "SMA/MA/SMK",
+                pekerjaanAyah: "Wiraswasta",
+                namaIbu: "Tia Laili Patona",
+                nikIbu: "1602234701940001",
+                tahunLahirIbu: "1994",
+                pendidikanIbu: "S1/D4",
+                alamat: "Kampung 3 Desa Talang Pangeran"
+            },
+            {
+                capWaktu: "27/12/2026 19:42:37",
+                nama: "Ahmad Muazril Majid",
+                foto: "https://drive.google.com/open?id=1kpiz4zi_Jd2gz2CAomNvqshEA5hbGvss",
+                nik: "1602233103190001",
+                tempatLahir: "Pedamaran",
+                tanggalLahir: "31/03/2019",
+                kelas: "2 SD",
+                kelompok: "B",
+                diterima: "15/07/2026",
+                namaAyah: "Musmulyono Siswantoro",
+                nikAyah: "1805281510800001",
+                tahunLahirAyah: "1980",
+                pendidikanAyah: "SMA/MA/SMK",
+                pekerjaanAyah: "Petani",
+                namaIbu: "Ziadah",
+                nikIbu: "1805286408820001",
+                tahunLahirIbu: "1982",
+                pendidikanIbu: "SMA/MA/SMK",
+                alamat: "Kampung 2 Desa Talang Pangeran"
+            },
+            {
+                capWaktu: "27/12/2026 19:53:29",
+                nama: "Adelia Aristi",
+                foto: "https://drive.google.com/open?id=1Sqp5JFXU3VTr86NzK0kCh-bNxHMMBG95",
+                nik: "1602234202180002",
+                tempatLahir: "Serinanti",
+                tanggalLahir: "02/02/2018",
+                kelas: "3 SD",
+                kelompok: "A",
+                diterima: "15/07/2026",
+                namaAyah: "Candra",
+                nikAyah: "1602231007900001",
+                tahunLahirAyah: "1990",
+                pendidikanAyah: "SD/MI",
+                pekerjaanAyah: "Wiraswasta",
+                namaIbu: "Riska Wati",
+                nikIbu: "1602235803920002",
+                tahunLahirIbu: "1992",
+                pendidikanIbu: "SMA/MA/SMK",
+                alamat: "Kampung 3 Desa Talang Pangeran"
+            },
+            {
+                capWaktu: "27/12/2026 20:09:04",
+                nama: "Tria Apriyani",
+                foto: "https://drive.google.com/open?id=1B0iRYjTFlyxhuMokWUz2AhZSeoA0m0H5",
+                nik: "1602236004150002",
+                tempatLahir: "Kayuagung",
+                tanggalLahir: "20/04/2015",
+                kelas: "6 SD",
+                kelompok: "A",
+                diterima: "17/07/2026",
+                namaAyah: "Sumardi",
+                nikAyah: "1602232606750001",
+                tahunLahirAyah: "1975",
+                pendidikanAyah: "SD/MI",
+                pekerjaanAyah: "Petani",
+                namaIbu: "Badria",
+                nikIbu: "1602235708810001",
+                tahunLahirIbu: "1981",
+                pendidikanIbu: "SD/MI",
+                alamat: "Kampung 1 Desa Talang Pangeran"
+            },
+            {
+                capWaktu: "27/12/2026 21:07:57",
+                nama: "Nayril Humairah",
+                foto: "https://drive.google.com/open?id=1Rx6UN7-ii1n3Ctf0IYvJBk-gad11VUyf",
+                nik: "1602235309190001",
+                tempatLahir: "Ogan Komering Ilir",
+                tanggalLahir: "18/09/2019",
+                kelas: "2 SD",
+                kelompok: "A",
+                diterima: "15/07/2026",
+                namaAyah: "Pebri Hari Yansah",
+                nikAyah: "1602230902900005",
+                tahunLahirAyah: "1990",
+                pendidikanAyah: "SMA/MA/SMK",
+                pekerjaanAyah: "Wiraswasta",
+                namaIbu: "Nemi Puspita Sari",
+                nikIbu: "1603196503950001",
+                tahunLahirIbu: "1995",
+                pendidikanIbu: "D1–D3",
+                alamat: "Kampung 1 Desa Talang Pangeran"
+            },
+            {
+                capWaktu: "27/12/2026 21:45:34",
+                nama: "M. Rizky Alfatih",
+                foto: "https://drive.google.com/open?id=1v4gVugiEJgMZUZwCHTMobNeg9EHg8V6-",
+                nik: "1602230105120003",
+                tempatLahir: "Kayuagung",
+                tanggalLahir: "01/05/2012",
+                kelas: "9 (3 SMP)",
+                kelompok: "A",
+                diterima: "15/07/2025",
+                namaAyah: "Ali Akbar",
+                nikAyah: "1602232509800002",
+                tahunLahirAyah: "1980",
+                pendidikanAyah: "D1–D3",
+                pekerjaanAyah: "Petani",
+                namaIbu: "Yunita Turisia",
+                nikIbu: "1602235706750002",
+                tahunLahirIbu: "1975",
+                pendidikanIbu: "S1/D4",
+                alamat: "Kampung 1 Desa Talang Pangeran"
+            },
+            {
+                capWaktu: "27/12/2026 22:01:15",
+                nama: "Nurizka Alfatimah",
+                foto: "https://drive.google.com/open?id=1yPUNnC6qZ63Tsq3y7y-fNjHFfozUS6JZ",
+                nik: "1602235710160001",
+                tempatLahir: "Kayuagung",
+                tanggalLahir: "17/10/2016",
+                kelas: "4 SD",
+                kelompok: "B",
+                diterima: "15/07/2025",
+                namaAyah: "Ali Akbar",
+                nikAyah: "1602232509800002",
+                tahunLahirAyah: "1980",
+                pendidikanAyah: "D1–D3",
+                pekerjaanAyah: "Petani",
+                namaIbu: "Yunita Turisia",
+                nikIbu: "1602235706750002",
+                tahunLahirIbu: "1975",
+                pendidikanIbu: "S1/D4",
+                alamat: "Kampung 1 Desa Talang Pangeran"
+            }
+        ];
+
+        // Palet warna kartu bernuansa Islami
+        const cardThemes = [
+            { bar: "from-emerald-600 to-teal-500", ring: "from-emerald-400 to-amber-300", badge: "bg-emerald-50 text-emerald-700 border-emerald-200", hex: "059669" },
+            { bar: "from-amber-500 to-orange-500", ring: "from-amber-400 to-rose-400", badge: "bg-amber-50 text-amber-800 border-amber-200", hex: "d97706" },
+            { bar: "from-sky-600 to-indigo-600", ring: "from-sky-400 to-indigo-400", badge: "bg-sky-50 text-sky-700 border-sky-200", hex: "0284c7" },
+            { bar: "from-rose-500 to-pink-600", ring: "from-rose-400 to-amber-300", badge: "bg-rose-50 text-rose-700 border-rose-200", hex: "e11d48" },
+            { bar: "from-purple-600 to-indigo-600", ring: "from-purple-400 to-pink-400", badge: "bg-purple-50 text-purple-700 border-purple-200", hex: "7c3aed" }
+        ];
+
+        // Ekstrak ID Google Drive untuk CDN gambar
+        function getDrivePhotoUrl(driveUrl) {
+            if (!driveUrl || typeof driveUrl !== 'string') return '';
+            const match = driveUrl.match(/[?&]id=([^&]+)/) || driveUrl.match(/\/d\/([^/]+)/);
+            return match && match[1] ? `https://lh3.googleusercontent.com/d/${match[1]}=s400` : driveUrl;
+        }
+
+        // Buat URL avatar inisial sebagai fallback terakhir
+        function getAvatarFallback(nama, bgHex) {
+            const cleanName = encodeURIComponent(nama || 'Santri');
+            return `https://ui-avatars.com/api/?name=${cleanName}&background=${bgHex}&color=ffffff&size=256&bold=true`;
+        }
+
+        // Penanganan error foto profil (fallback multi-jalur Google Drive -> avatar inisial)
+        function handlePhotoError(img, driveUrl, fallbackUrl) {
+            if (!img) return;
+            if (!img.dataset.retry && typeof driveUrl === 'string' && driveUrl.trim() !== '') {
+                img.dataset.retry = '1';
+                const match = driveUrl.match(/[?&]id=([^&]+)/) || driveUrl.match(/\/d\/([^/]+)/);
+                if (match && match[1]) {
+                    img.src = `https://drive.google.com/thumbnail?id=${match[1]}&sz=w400`;
+                    return;
+                }
+            }
+            img.onerror = null;
+            if (fallbackUrl) {
+                img.src = fallbackUrl;
+            }
+        }
+
+        // Inisialisasi elemen DOM
+        const searchInput = document.getElementById('searchInput');
+        const filterKelas = document.getElementById('filterKelas');
+        const filterKelompok = document.getElementById('filterKelompok');
+        const gridView = document.getElementById('gridView');
+        const tableView = document.getElementById('tableView');
+        const tableBody = document.getElementById('tableBody');
+        const emptyState = document.getElementById('emptyState');
+        const btnGrid = document.getElementById('btnGrid');
+        const btnTable = document.getElementById('btnTable');
+        let currentMode = 'grid';
+
+        // Isi opsi filter kelas secara dinamis
+        function populateKelasFilter() {
+            const kelasList = [...new Set(dataSantri.map(s => s.kelas))].sort();
+            kelasList.forEach(k => {
+                const opt = document.createElement('option');
+                opt.value = k;
+                opt.textContent = `Kelas ${k}`;
+                filterKelas.appendChild(opt);
+            });
+        }
+
+        // Perbarui statistik ringkas
+        function updateStats(list) {
+            document.getElementById('headerCount').textContent = `${list.length} Santri`;
+            document.getElementById('statTotal').textContent = list.length;
+            document.getElementById('statKelompokA').textContent = list.filter(s => s.kelompok === 'A').length;
+            document.getElementById('statKelompokB').textContent = list.filter(s => s.kelompok === 'B').length;
+            document.getElementById('statKelas').textContent = new Set(list.map(s => s.kelas)).size;
+        }
+
+        // Render kartu dan tabel
+        function renderData() {
+            const q = searchInput.value.toLowerCase().trim();
+            const k = filterKelas.value;
+            const klp = filterKelompok.value;
+
+            const filtered = dataSantri.filter(s => {
+                const matchText =
+                    s.nama.toLowerCase().includes(q) ||
+                    s.nik.toLowerCase().includes(q) ||
+                    s.namaAyah.toLowerCase().includes(q) ||
+                    s.namaIbu.toLowerCase().includes(q) ||
+                    s.alamat.toLowerCase().includes(q);
+                const matchKelas = !k || s.kelas === k;
+                const matchKlp = !klp || s.kelompok === klp;
+                return matchText && matchKelas && matchKlp;
+            });
+
+            updateStats(filtered);
+
+            if (filtered.length === 0) {
+                gridView.innerHTML = '';
+                tableBody.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+            emptyState.classList.add('hidden');
+
+            // Render Grid Padat
+            gridView.innerHTML = filtered.map((s) => {
+                const origIdx = dataSantri.indexOf(s);
+                const theme = cardThemes[origIdx % cardThemes.length];
+                const photoSrc = getDrivePhotoUrl(s.foto);
+                const fallbackSrc = getAvatarFallback(s.nama, theme.hex);
+                return `
+                    <article onclick="openModal(${origIdx})"
+                        class="group bg-white rounded-2xl shadow-sm hover:shadow-xl border border-slate-100 overflow-hidden cursor-pointer transition-all duration-300 hover:-translate-y-1 flex flex-col">
+                        <div class="h-1.5 w-full bg-gradient-to-r ${theme.bar}"></div>
+                        <div class="p-3.5 flex-1 flex flex-col gap-2.5">
+                            <div class="flex items-center gap-3">
+                                <div class="w-14 h-14 rounded-2xl p-0.5 bg-gradient-to-br ${theme.ring} shrink-0 shadow-sm">
+                                    <img src="${photoSrc}" alt="${s.nama}" loading="lazy"
+                                         onerror="handlePhotoError(this, '${s.foto}', '${fallbackSrc}')"
+                                         class="w-full h-full object-cover rounded-[14px] bg-slate-100">
+                                </div>
+                                <div class="min-w-0 flex-1">
+                                    <h3 class="font-display font-bold text-slate-800 text-[15px] leading-snug truncate group-hover:text-emerald-700 transition">${s.nama}</h3>
+                                    <p class="text-[11px] text-slate-500 font-mono truncate">${s.nik}</p>
+                                    <div class="flex items-center gap-1.5 mt-1">
+                                        <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full border ${theme.badge}">${s.kelas}</span>
+                                        <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">Klp ${s.kelompok}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="pt-2 border-t border-slate-100 space-y-1 text-[11px] text-slate-600">
+                                <p class="truncate"><i class="fa-solid fa-cake-candles w-4 text-amber-500"></i> ${s.tempatLahir}, ${s.tanggalLahir}</p>
+                                <p class="truncate"><i class="fa-solid fa-user-group w-4 text-emerald-600"></i> ${s.namaAyah} &amp; ${s.namaIbu}</p>
+                                <p class="truncate"><i class="fa-solid fa-location-dot w-4 text-rose-500"></i> ${s.alamat}</p>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            // Render Tabel
+            tableBody.innerHTML = filtered.map((s) => {
+                const origIdx = dataSantri.indexOf(s);
+                const theme = cardThemes[origIdx % cardThemes.length];
+                const photoSrc = getDrivePhotoUrl(s.foto);
+                const fallbackSrc = getAvatarFallback(s.nama, theme.hex);
+                return `
+                    <tr class="hover:bg-emerald-50/50 transition">
+                        <td class="px-4 py-2.5">
+                            <div class="flex items-center gap-2.5">
+                                <img src="${photoSrc}" alt="${s.nama}" loading="lazy"
+                                     onerror="handlePhotoError(this, '${s.foto}', '${fallbackSrc}')"
+                                     class="w-9 h-9 rounded-full object-cover border border-emerald-200 bg-slate-100 shrink-0">
+                                <span class="font-semibold text-slate-800">${s.nama}</span>
+                            </div>
+                        </td>
+                        <td class="px-4 py-2.5 font-mono text-xs text-slate-600">${s.nik}</td>
+                        <td class="px-4 py-2.5">
+                            <span class="text-xs font-semibold px-2 py-0.5 rounded-full border ${theme.badge}">${s.kelas}</span>
+                            <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 ml-1">${s.kelompok}</span>
+                        </td>
+                        <td class="px-4 py-2.5 text-xs text-slate-600">${s.tanggalLahir}</td>
+                        <td class="px-4 py-2.5 text-xs text-slate-600">${s.namaAyah} / ${s.namaIbu}</td>
+                        <td class="px-4 py-2.5 text-center">
+                            <button onclick="openModal(${origIdx})" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium transition">
+                                Detail
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Buka modal detail santri
+        function openModal(index) {
+            const s = dataSantri[index];
+            const theme = cardThemes[index % cardThemes.length];
+            const photoSrc = getDrivePhotoUrl(s.foto);
+            const fallbackSrc = getAvatarFallback(s.nama, theme.hex);
+
+            const modalHeader = document.getElementById('modalHeader');
+            modalHeader.className = `p-5 text-white relative flex items-center gap-4 shrink-0 bg-gradient-to-r ${theme.bar}`;
+
+            const modalPhoto = document.getElementById('modalPhoto');
+            modalPhoto.dataset.retry = '';
+            modalPhoto.onerror = function() { handlePhotoError(this, s.foto, fallbackSrc); };
+            modalPhoto.src = photoSrc;
+
+            document.getElementById('modalNama').textContent = s.nama;
+            document.getElementById('modalNik').textContent = `NIK: ${s.nik}`;
+            document.getElementById('modalKelas').textContent = `Kelas ${s.kelas}`;
+            document.getElementById('modalKelompok').textContent = `Kelompok ${s.kelompok}`;
+            document.getElementById('modalAlamat').textContent = s.alamat;
+            document.getElementById('modalDriveLink').href = s.foto;
+
+            document.getElementById('modalIdentitas').innerHTML = `
+                <div><p class="text-[11px] text-slate-500">Tempat, Tanggal Lahir</p><p class="font-semibold text-slate-800">${s.tempatLahir}, ${s.tanggalLahir}</p></div>
+                <div><p class="text-[11px] text-slate-500">Diterima di Sekolah</p><p class="font-semibold text-slate-800">${s.diterima}</p></div>
+                <div><p class="text-[11px] text-slate-500">Cap Waktu Pendaftaran</p><p class="font-semibold text-slate-800">${s.capWaktu}</p></div>
+                <div><p class="text-[11px] text-slate-500">Kelas &amp; Kelompok</p><p class="font-semibold text-slate-800">${s.kelas} — Kelompok ${s.kelompok}</p></div>
+            `;
+
+            document.getElementById('modalAyah').innerHTML = `
+                <div><p class="text-[11px] text-slate-500">Nama Lengkap</p><p class="font-semibold text-slate-800">${s.namaAyah}</p></div>
+                <div><p class="text-[11px] text-slate-500">NIK Ayah</p><p class="font-mono text-xs text-slate-700">${s.nikAyah}</p></div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div><p class="text-[11px] text-slate-500">Tahun Lahir</p><p class="font-medium text-slate-800">${s.tahunLahirAyah}</p></div>
+                    <div><p class="text-[11px] text-slate-500">Pendidikan</p><p class="font-medium text-slate-800">${s.pendidikanAyah}</p></div>
+                </div>
+                <div><p class="text-[11px] text-slate-500">Pekerjaan</p><p class="font-medium text-slate-800">${s.pekerjaanAyah}</p></div>
+            `;
+
+            document.getElementById('modalIbu').innerHTML = `
+                <div><p class="text-[11px] text-slate-500">Nama Lengkap</p><p class="font-semibold text-slate-800">${s.namaIbu}</p></div>
+                <div><p class="text-[11px] text-slate-500">NIK Ibu</p><p class="font-mono text-xs text-slate-700">${s.nikIbu}</p></div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div><p class="text-[11px] text-slate-500">Tahun Lahir</p><p class="font-medium text-slate-800">${s.tahunLahirIbu}</p></div>
+                    <div><p class="text-[11px] text-slate-500">Pendidikan</p><p class="font-medium text-slate-800">${s.pendidikanIbu}</p></div>
+                </div>
+            `;
+
+            const modal = document.getElementById('detailModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        // Tutup modal
+        function closeModal() {
+            const modal = document.getElementById('detailModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // Tutup modal saat klik di luar kotak
+        document.getElementById('detailModal').addEventListener('click', (e) => {
+            if (e.target.id === 'detailModal') closeModal();
+        });
+
+        // Ganti mode tampilan Grid / Tabel
+        btnGrid.addEventListener('click', () => {
+            currentMode = 'grid';
+            gridView.classList.remove('hidden');
+            tableView.classList.add('hidden');
+            btnGrid.className = 'px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-600 text-white transition';
+            btnTable.className = 'px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-emerald-700 transition';
+        });
+
+        btnTable.addEventListener('click', () => {
+            currentMode = 'table';
+            gridView.classList.add('hidden');
+            tableView.classList.remove('hidden');
+            btnTable.className = 'px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-600 text-white transition';
+            btnGrid.className = 'px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-emerald-700 transition';
+        });
+
+        // Event filter & pencarian
+        searchInput.addEventListener('input', renderData);
+        filterKelas.addEventListener('change', renderData);
+        filterKelompok.addEventListener('change', renderData);
+
+        // Jalankan saat halaman siap
+        populateKelasFilter();
+        renderData();
+    </script>
+</body>
+</html>
