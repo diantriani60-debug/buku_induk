@@ -1,848 +1,813 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Buku Induk Santri Interaktif</title>
+    <title>Buku Induk Interaktif - Sinkronisasi Otomatis</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Amiri (Arab), Playfair Display (Elegan), Outfit (Modern) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
     <!-- Font Awesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- PapaParse untuk parsing CSV dari Google Sheets secara akurat -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
     <script>
         tailwind.config = {
+            darkMode: 'class',
             theme: {
                 extend: {
                     fontFamily: {
-                        arabic: ['Amiri', 'serif'],
-                        display: ['Playfair Display', 'serif'],
-                        sans: ['Outfit', 'sans-serif'],
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                        }
                     }
                 }
             }
         }
     </script>
     <style>
-        /* Latar belakang pola geometris Islami halus */
-        .islamic-pattern {
-            background-color: #f4f7f5;
-            background-image:
-                radial-gradient(circle at 25px 25px, rgba(16, 185, 129, 0.08) 2%, transparent 0%),
-                radial-gradient(circle at 75px 75px, rgba(217, 119, 6, 0.06) 2%, transparent 0%);
-            background-size: 100px 100px;
-        }
-        /* Pola pada header */
-        .header-pattern {
-            background: linear-gradient(135deg, #064e3b 0%, #0f766e 50%, #115e59 100%);
-            position: relative;
-        }
-        .header-pattern::before {
-            content: "";
-            position: absolute;
-            inset: 0;
-            opacity: 0.12;
-            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23fbbf24' fill-opacity='1'%3E%3Cpath d='M30 0l7.5 12.5L50 15l-7.5 12.5L50 40l-12.5 2.5L30 55l-7.5-12.5L10 40l7.5-12.5L10 15l12.5-2.5L30 0zm0 12l-4.5 7.5L18 21l4.5 7.5L18 36l7.5 1.5L30 45l4.5-7.5L42 36l-4.5-7.5L42 21l-7.5-1.5L30 12z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
-            pointer-events: none;
-        }
-        /* Scrollbar halus */
-        .custom-scroll::-webkit-scrollbar {
+        /* Kustomisasi scrollbar agar lebih modern */
+        ::-webkit-scrollbar {
             width: 8px;
             height: 8px;
         }
-        .custom-scroll::-webkit-scrollbar-track {
-            background: #e2e8f0;
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
             border-radius: 9999px;
         }
-        .custom-scroll::-webkit-scrollbar-thumb {
-            background: linear-gradient(180deg, #0d9488, #059669);
-            border-radius: 9999px;
+        .dark ::-webkit-scrollbar-thumb {
+            background: #475569;
         }
-        .custom-scroll::-webkit-scrollbar-thumb:hover {
-            background: linear-gradient(180deg, #0f766e, #047857);
+        
+        /* Latar belakang bertekstur halus */
+        .bg-grid-pattern {
+            background-image: radial-gradient(rgba(99, 102, 241, 0.08) 1px, transparent 1px);
+            background-size: 24px 24px;
         }
-        /* Animasi kartu & modal */
-        @keyframes fadeUp {
+        .dark .bg-grid-pattern {
+            background-image: radial-gradient(rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+        }
+
+        /* Animasi pulse untuk indikator live */
+        @keyframes livePulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(1.2); }
+        }
+        .live-dot {
+            animation: livePulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        /* Animasi masuk halus */
+        @keyframes fadeInUp {
             from { opacity: 0; transform: translateY(10px); }
             to { opacity: 1; transform: translateY(0); }
         }
-        .animate-fade-up {
-            animation: fadeUp 0.35s ease-out forwards;
+        .animate-fade-in {
+            animation: fadeInUp 0.4s ease-out forwards;
+        }
+
+        /* Style khusus saat dicetak (Print) */
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white !important; color: black !important; }
+            .shadow-lg, .shadow-sm, .shadow, .shadow-xl { box-shadow: none !important; border: 1px solid #e2e8f0 !important; }
+            table { font-size: 11px !important; }
         }
     </style>
 </head>
-<body class="h-screen overflow-hidden flex flex-col font-sans text-slate-800 islamic-pattern">
+<body class="bg-slate-50 bg-grid-pattern text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-300 min-h-screen flex flex-col selection:bg-blue-500 selection:text-white">
 
-    <!-- HEADER STATIS -->
-    <header class="header-pattern shrink-0 shadow-lg border-b-4 border-amber-400 z-30">
-        <div class="relative max-w-7xl mx-auto px-3 sm:px-6 py-2.5 sm:py-4 flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-gradient-to-br from-amber-300 to-amber-500 text-emerald-950 flex items-center justify-center shadow-md border border-amber-200 shrink-0">
-                    <i class="fa-solid fa-book-quran text-base sm:text-xl"></i>
+    <!-- Navbar / Header -->
+    <header class="bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border-b border-slate-200/80 dark:border-slate-800 sticky top-0 z-30 no-print shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3.5">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-violet-600 text-white flex items-center justify-center shadow-lg shadow-indigo-500/30 ring-2 ring-white dark:ring-slate-800">
+                    <i class="fa-solid fa-book-open-reader text-lg"></i>
                 </div>
-                <div class="text-left min-w-0">
-                    <p class="font-arabic text-amber-200 text-xs sm:text-base leading-none tracking-wide mb-0.5 truncate">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
-                    <h1 class="font-display text-base sm:text-2xl font-bold text-white tracking-tight leading-tight truncate">
-                        Buku Induk Santri <span class="text-amber-300 italic hidden sm:inline">Interaktif</span>
-                    </h1>
+                <div>
+                    <h1 class="font-bold text-lg leading-tight tracking-tight bg-gradient-to-r from-slate-900 to-slate-600 dark:from-white dark:to-slate-300 bg-clip-text text-transparent">Buku Induk Digital</h1>
+                    <div class="flex items-center space-x-2 text-xs text-slate-500 dark:text-slate-400">
+                        <span id="statusDot" class="w-2 h-2 rounded-full bg-emerald-500 live-dot"></span>
+                        <span id="statusText" class="font-medium">Menghubungkan ke Spreadsheet...</span>
+                    </div>
                 </div>
             </div>
-            <div class="flex items-center gap-1.5 sm:gap-2 text-[10px] sm:text-sm text-emerald-50 bg-white/10 backdrop-blur-sm px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full border border-white/20 shrink-0">
-                <i class="fa-solid fa-mosque text-amber-300"></i>
-                <span class="hidden sm:inline">Desa Talang Pangeran</span>
-                <span class="hidden md:inline text-amber-300">•</span>
-                <span class="font-medium whitespace-nowrap" id="headerCount">15 Santri</span>
+
+            <div class="flex items-center space-x-1.5 sm:space-x-2.5">
+                <!-- Tombol Auto-Refresh -->
+                <button onclick="toggleAutoRefresh()" id="btnAutoRefresh" title="Aktifkan/Matikan Sinkronisasi Otomatis"
+                    class="flex items-center space-x-2 px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400 border border-emerald-200/80 dark:border-emerald-800/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/40 transition shadow-sm">
+                    <i class="fa-solid fa-rotate"></i>
+                    <span class="hidden sm:inline">Auto: <span id="countdown">15</span>d</span>
+                </button>
+
+                <!-- Tombol Refresh Manual -->
+                <button onclick="fetchSheetData(true)" title="Perbarui Data Sekarang"
+                    class="w-9 h-9 rounded-xl flex items-center justify-center text-slate-600 dark:text-slate-300 bg-slate-100/80 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200/60 dark:border-slate-700/60 transition">
+                    <i id="refreshIcon" class="fa-solid fa-arrows-rotate text-sm"></i>
+                </button>
+
+                <!-- Tombol Pengaturan Sheet -->
+                <button onclick="openSettingsModal()" title="Pengaturan Sumber Data"
+                    class="w-9 h-9 rounded-xl flex items-center justify-center text-slate-600 dark:text-slate-300 bg-slate-100/80 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200/60 dark:border-slate-700/60 transition">
+                    <i class="fa-solid fa-gear text-sm"></i>
+                </button>
+
+                <!-- Tombol Mode Gelap -->
+                <button onclick="toggleDarkMode()" title="Ganti Tema"
+                    class="w-9 h-9 rounded-xl flex items-center justify-center text-slate-600 dark:text-slate-300 bg-slate-100/80 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200/60 dark:border-slate-700/60 transition">
+                    <i id="themeIcon" class="fa-solid fa-moon text-sm"></i>
+                </button>
             </div>
         </div>
     </header>
 
-    <!-- AREA KONTEN YANG MENGGULUNG -->
-    <main class="flex-1 overflow-y-auto custom-scroll">
-        <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3.5 sm:py-5 space-y-3.5 sm:space-y-5">
-
-            <!-- STATISTIK RINGKAS -->
-            <section class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
-                <div class="bg-white/90 backdrop-blur rounded-xl sm:rounded-2xl p-2.5 sm:p-3.5 shadow-sm border border-emerald-100 flex items-center gap-2.5 sm:gap-3">
-                    <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow-sm shrink-0">
-                        <i class="fa-solid fa-users text-sm sm:text-base"></i>
-                    </div>
-                    <div class="min-w-0">
-                        <p class="text-[10px] sm:text-[11px] font-medium uppercase tracking-wider text-slate-500 truncate">Total Santri</p>
-                        <p class="text-lg sm:text-xl font-bold text-emerald-900 leading-tight" id="statTotal">0</p>
-                    </div>
-                </div>
-                <div class="bg-white/90 backdrop-blur rounded-xl sm:rounded-2xl p-2.5 sm:p-3.5 shadow-sm border border-amber-100 flex items-center gap-2.5 sm:gap-3">
-                    <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 text-white flex items-center justify-center shadow-sm shrink-0">
-                        <i class="fa-solid fa-layer-group text-sm sm:text-base"></i>
-                    </div>
-                    <div class="min-w-0">
-                        <p class="text-[10px] sm:text-[11px] font-medium uppercase tracking-wider text-slate-500 truncate">Kelompok A</p>
-                        <p class="text-lg sm:text-xl font-bold text-amber-700 leading-tight" id="statKelompokA">0</p>
-                    </div>
-                </div>
-                <div class="bg-white/90 backdrop-blur rounded-xl sm:rounded-2xl p-2.5 sm:p-3.5 shadow-sm border border-sky-100 flex items-center gap-2.5 sm:gap-3">
-                    <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 text-white flex items-center justify-center shadow-sm shrink-0">
-                        <i class="fa-solid fa-shapes text-sm sm:text-base"></i>
-                    </div>
-                    <div class="min-w-0">
-                        <p class="text-[10px] sm:text-[11px] font-medium uppercase tracking-wider text-slate-500 truncate">Kelompok B</p>
-                        <p class="text-lg sm:text-xl font-bold text-sky-700 leading-tight" id="statKelompokB">0</p>
-                    </div>
-                </div>
-                <div class="bg-white/90 backdrop-blur rounded-xl sm:rounded-2xl p-2.5 sm:p-3.5 shadow-sm border border-rose-100 flex items-center gap-2.5 sm:gap-3">
-                    <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-gradient-to-br from-rose-500 to-purple-600 text-white flex items-center justify-center shadow-sm shrink-0">
-                        <i class="fa-solid fa-graduation-cap text-sm sm:text-base"></i>
-                    </div>
-                    <div class="min-w-0">
-                        <p class="text-[10px] sm:text-[11px] font-medium uppercase tracking-wider text-slate-500 truncate">Jenjang Kelas</p>
-                        <p class="text-lg sm:text-xl font-bold text-rose-700 leading-tight" id="statKelas">0</p>
-                    </div>
-                </div>
-            </section>
-
-            <!-- PANEL PENCARIAN & FILTER -->
-            <section class="bg-white/90 backdrop-blur rounded-xl sm:rounded-2xl p-3 sm:p-3.5 shadow-sm border border-emerald-100/80 flex flex-col md:flex-row gap-2.5 sm:gap-3 items-stretch md:items-center justify-between">
-                <div class="relative flex-1">
-                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-emerald-600 text-sm"></i>
-                    <input type="text" id="searchInput" placeholder="Cari nama, NIK, orang tua, alamat..."
-                        class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent bg-slate-50/70">
-                </div>
-                <div class="flex items-center gap-2">
-                    <select id="filterKelas" class="flex-1 md:flex-none text-xs sm:text-sm px-2.5 sm:px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/70 focus:outline-none focus:ring-2 focus:ring-emerald-500 min-w-0">
-                        <option value="">Semua Kelas</option>
-                    </select>
-                    <select id="filterKelompok" class="flex-1 md:flex-none text-xs sm:text-sm px-2.5 sm:px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/70 focus:outline-none focus:ring-2 focus:ring-emerald-500 min-w-0">
-                        <option value="">Semua Klp</option>
-                        <option value="A">Kelompok A</option>
-                        <option value="B">Kelompok B</option>
-                    </select>
-                    <div class="flex rounded-xl overflow-hidden border border-slate-200 bg-slate-100 p-0.5 shrink-0">
-                        <button id="btnGrid" title="Tampilan Kartu" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-600 text-white transition">
-                            <i class="fa-solid fa-grip"></i>
-                        </button>
-                        <button id="btnTable" title="Tampilan Tabel" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-emerald-700 transition">
-                            <i class="fa-solid fa-table-list"></i>
-                        </button>
-                    </div>
-                </div>
-            </section>
-
-            <!-- TAMPILAN KARTU (GRID PADAT 4 KOLOM) -->
-            <section id="gridView" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5"></section>
-
-            <!-- TAMPILAN TABEL -->
-            <section id="tableView" class="hidden bg-white rounded-2xl shadow-sm border border-emerald-100 overflow-hidden">
-                <div class="overflow-x-auto custom-scroll">
-                    <table class="w-full text-left text-sm whitespace-nowrap">
-                        <thead class="bg-gradient-to-r from-emerald-800 to-teal-700 text-white text-xs uppercase tracking-wider">
-                            <tr>
-                                <th class="px-4 py-3">Santri</th>
-                                <th class="px-4 py-3">NIK</th>
-                                <th class="px-4 py-3">Kelas / Klp</th>
-                                <th class="px-4 py-3">Tgl Lahir</th>
-                                <th class="px-4 py-3">Orang Tua</th>
-                                <th class="px-4 py-3 text-center">Aksi</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tableBody" class="divide-y divide-slate-100"></tbody>
-                    </table>
-                </div>
-            </section>
-
-            <!-- PESAN KOSONG -->
-            <div id="emptyState" class="hidden text-center py-12 bg-white/80 rounded-2xl border border-dashed border-emerald-200">
-                <i class="fa-solid fa-folder-open text-4xl text-emerald-300 mb-3"></i>
-                <p class="font-display text-lg text-slate-700 font-semibold">Data santri tidak ditemukan</p>
-                <p class="text-sm text-slate-500">Coba ubah kata kunci pencarian atau reset filter.</p>
-            </div>
-
-            <!-- FOOTER -->
-            <footer class="pt-4 pb-6 text-center text-xs text-slate-500">
-                <p class="font-arabic text-base text-emerald-800 mb-1">جَزَاكُمُ اللَّهُ خَيْرًا كَثِيرًا</p>
-                <p>Buku Induk Santri Interaktif • Desa Talang Pangeran • Data terkelola secara rapi &amp; responsif</p>
-            </footer>
+    <!-- Toast Notifikasi -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none no-print">
+        <div class="bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-4 py-3 rounded-2xl shadow-2xl flex items-center space-x-3 text-sm font-medium border border-slate-700 dark:border-slate-200">
+            <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400 dark:text-emerald-600 text-base"></i>
+            <span id="toastMessage">Data berhasil diperbarui</span>
         </div>
-    </main>
+    </div>
 
-    <!-- MODAL DETAIL BIODATA SANTRI -->
-    <div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center p-2.5 sm:p-4 bg-slate-900/60 backdrop-blur-sm">
-        <div class="bg-white w-full max-w-2xl rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col animate-fade-up">
-            <!-- Header Modal -->
-            <div id="modalHeader" class="p-4 sm:p-5 text-white relative flex items-center gap-3 sm:gap-4 shrink-0">
-                <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-xl sm:rounded-2xl p-1 bg-white/30 backdrop-blur-sm shrink-0 shadow-lg">
-                    <img id="modalPhoto" src="" alt="Foto Santri" class="w-full h-full object-cover rounded-lg sm:rounded-xl bg-white">
-                </div>
-                <div class="flex-1 min-w-0">
-                    <div class="flex flex-wrap items-center gap-1.5 mb-1">
-                        <span id="modalKelas" class="text-[10px] sm:text-[11px] font-semibold bg-white/20 backdrop-blur px-2 sm:px-2.5 py-0.5 rounded-full"></span>
-                        <span id="modalKelompok" class="text-[10px] sm:text-[11px] font-semibold bg-amber-300 text-emerald-950 px-2 sm:px-2.5 py-0.5 rounded-full"></span>
+    <!-- Konten Utama -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-7 space-y-6">
+
+        <!-- Banner Peringatan Jika Koneksi Gagal / Mode Privat -->
+        <div id="alertBanner" class="hidden bg-amber-50/90 dark:bg-amber-950/30 backdrop-blur-sm border border-amber-200 dark:border-amber-800/70 rounded-2xl p-4 shadow-sm no-print animate-fade-in">
+            <div class="flex flex-col sm:flex-row sm:items-center space-y-3 sm:space-y-0 sm:space-x-3">
+                <div class="flex items-start space-x-3 flex-1">
+                    <div class="w-9 h-9 rounded-xl bg-amber-100 dark:bg-amber-900/50 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-triangle-exclamation text-base"></i>
                     </div>
-                    <h2 id="modalNama" class="font-display text-lg sm:text-2xl font-bold truncate"></h2>
-                    <p id="modalNik" class="text-[11px] sm:text-xs text-white/90 font-mono mt-0.5 truncate"></p>
+                    <div>
+                        <h3 class="font-bold text-amber-900 dark:text-amber-300 text-sm">Akses Spreadsheet Diperlukan</h3>
+                        <p class="text-xs text-amber-800/90 dark:text-amber-400/90 mt-0.5 leading-relaxed" id="alertMessage">
+                            Saat ini menampilkan data contoh (Demo). Agar data asli Anda terbaca otomatis, ubah akses Google Sheets menjadi <b>"Siapa saja yang memiliki link dapat melihat"</b>.
+                        </p>
+                    </div>
                 </div>
-                <button onclick="closeModal()" class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/20 hover:bg-white/30 text-white flex items-center justify-center transition shrink-0">
-                    <i class="fa-solid fa-xmark text-base sm:text-lg"></i>
+                <button onclick="openSettingsModal()" class="text-xs font-semibold bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-xl shadow-sm transition shrink-0 self-start sm:self-center">
+                    <i class="fa-solid fa-book mr-1.5"></i> Lihat Panduan
                 </button>
             </div>
-            <!-- Isi Modal -->
-            <div class="p-3.5 sm:p-5 overflow-y-auto custom-scroll space-y-3 sm:space-y-4 text-xs sm:text-sm">
-                <!-- Identitas Santri -->
-                <div class="bg-emerald-50/60 rounded-2xl p-4 border border-emerald-100">
-                    <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-800 mb-3 flex items-center gap-2">
-                        <i class="fa-solid fa-id-card"></i> Identitas Santri
-                    </h3>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="modalIdentitas"></div>
-                </div>
-                <!-- Data Ayah & Ibu -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div class="bg-sky-50/60 rounded-2xl p-4 border border-sky-100">
-                        <h3 class="text-xs font-bold uppercase tracking-wider text-sky-800 mb-3 flex items-center gap-2">
-                            <i class="fa-solid fa-person"></i> Data Ayah
-                        </h3>
-                        <div class="space-y-2" id="modalAyah"></div>
-                    </div>
-                    <div class="bg-rose-50/60 rounded-2xl p-4 border border-rose-100">
-                        <h3 class="text-xs font-bold uppercase tracking-wider text-rose-800 mb-3 flex items-center gap-2">
-                            <i class="fa-solid fa-person-dress"></i> Data Ibu
-                        </h3>
-                        <div class="space-y-2" id="modalIbu"></div>
-                    </div>
-                </div>
-                <!-- Alamat & Tautan Drive -->
-                <div class="bg-amber-50/70 rounded-2xl p-4 border border-amber-200/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        </div>
+
+        <!-- Kartu Ringkasan Statistik -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+            <!-- Total Data -->
+            <div class="group bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 relative overflow-hidden">
+                <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-blue-500 to-cyan-400"></div>
+                <div class="flex items-center justify-between">
                     <div>
-                        <p class="text-[11px] font-bold uppercase tracking-wider text-amber-800 mb-0.5"><i class="fa-solid fa-location-dot mr-1"></i> Alamat Tempat Tinggal</p>
-                        <p id="modalAlamat" class="text-slate-800 font-medium"></p>
+                        <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Total Data Masuk</p>
+                        <h2 id="statTotal" class="text-3xl font-extrabold mt-1.5 text-slate-900 dark:text-white tracking-tight">0</h2>
                     </div>
-                    <a id="modalDriveLink" href="#" target="_blank" rel="noopener noreferrer"
-                       class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold shadow-sm transition shrink-0">
-                        <i class="fa-brands fa-google-drive"></i> Buka Foto Asli
-                    </a>
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-500/10 to-cyan-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center text-xl group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-users"></i>
+                    </div>
                 </div>
+            </div>
+
+            <!-- Total Kolom -->
+            <div class="group bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 relative overflow-hidden">
+                <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-indigo-500 to-violet-500"></div>
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Total Kolom</p>
+                        <h2 id="statCols" class="text-3xl font-extrabold mt-1.5 text-slate-900 dark:text-white tracking-tight">0</h2>
+                    </div>
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-500/10 to-violet-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-xl group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-table-columns"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pembaruan Terakhir -->
+            <div class="group bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 relative overflow-hidden">
+                <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-emerald-500 to-teal-400"></div>
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Pembaruan Terakhir</p>
+                        <h2 id="statLastUpdate" class="text-xl font-bold mt-2.5 text-slate-900 dark:text-white tracking-tight">-</h2>
+                    </div>
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-500/10 to-teal-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xl group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-clock-rotate-left"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tampil Saat Ini -->
+            <div class="group bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 relative overflow-hidden">
+                <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-fuchsia-500 to-pink-500"></div>
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Tampil Saat Ini</p>
+                        <h2 id="statFiltered" class="text-3xl font-extrabold mt-1.5 text-slate-900 dark:text-white tracking-tight">0</h2>
+                    </div>
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-fuchsia-500/10 to-pink-500/10 text-fuchsia-600 dark:text-fuchsia-400 flex items-center justify-center text-xl group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-filter"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bar Pencarian, Filter & Aksi -->
+        <div class="bg-white/90 dark:bg-slate-900/90 backdrop-blur-md rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3.5 no-print">
+            <!-- Input Pencarian -->
+            <div class="relative flex-1 max-w-md">
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                <input type="text" id="searchInput" oninput="applyFilters()" placeholder="Cari nama, NIS, alamat, atau kata kunci..."
+                    class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 transition">
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <!-- Dropdown Urutkan -->
+                <div class="relative">
+                    <select id="sortSelect" onchange="applyFilters()"
+                        class="appearance-none pl-3.5 pr-9 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500/40 cursor-pointer">
+                        <option value="newest">Terbaru di Atas</option>
+                        <option value="oldest">Terlama di Atas (Urut Induk)</option>
+                    </select>
+                    <i class="fa-solid fa-chevron-down text-xs text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                </div>
+
+                <!-- Tombol Cetak -->
+                <button onclick="window.print()"
+                    class="inline-flex items-center space-x-2 px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-sm font-semibold transition border border-slate-200/70 dark:border-slate-700">
+                    <i class="fa-solid fa-print"></i>
+                    <span>Cetak</span>
+                </button>
+
+        <!-- Tabel Buku Induk Dinamis (Desktop/Tablet) -->
+        <div class="hidden md:block bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto max-h-[60vh]">
+                <table class="w-full text-left border-collapse">
+                    <thead id="tableHead" class="bg-slate-50/95 dark:bg-slate-800/95 backdrop-blur-sm border-b border-slate-200 dark:border-slate-700 text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 sticky top-0 z-10">
+                        <tr>
+                            <th class="py-4 px-5 font-bold">Memuat struktur tabel...</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody" class="divide-y divide-slate-100 dark:divide-slate-800/80 text-sm">
+                        <tr>
+                            <td class="py-16 text-center text-slate-500 dark:text-slate-400">
+                                <i class="fa-solid fa-circle-notch fa-spin text-2xl mb-3 text-blue-500"></i>
+                                <p class="font-medium">Mengambil data terbaru dari Google Spreadsheet...</p>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Footer Tabel -->
+            <div class="px-5 py-3.5 border-t border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+                <span id="tableInfo" class="font-medium">Menampilkan 0 data</span>
+                <span class="inline-flex items-center space-x-1.5">
+                    <i class="fa-regular fa-hand-pointer text-blue-500"></i>
+                    <span>Klik baris mana saja untuk melihat kartu profil lengkap</span>
+                </span>
+            </div>
+        </div>
+
+        <!-- Tampilan Kartu Responsif (Khusus Handphone) -->
+        <div class="md:hidden space-y-3" id="mobileCardsContainer">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-8 text-center border border-slate-200/80 dark:border-slate-800 text-slate-500 dark:text-slate-400">
+                <i class="fa-solid fa-circle-notch fa-spin text-2xl mb-2 text-indigo-500"></i>
+                <p class="text-sm font-medium">Memuat data Buku Induk...</p>
+            </div>
+        </div>
+        <div class="md:hidden text-center text-xs text-slate-500 dark:text-slate-400 pt-1" id="mobileInfo"></div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="py-6 text-center text-xs text-slate-400 dark:text-slate-500 no-print">
+        Buku Induk Interaktif &bull; Otomatis tersinkronisasi dengan Google Spreadsheet
+    </footer>
+
+    <!-- Modal Detail Baris (Kartu Profil Buku Induk) -->
+    <div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm no-print" onclick="closeDetailModal(event)">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden animate-fade-in" onclick="event.stopPropagation()">
+            <!-- Header Modal dengan Gradien -->
+            <div class="px-6 py-5 bg-gradient-to-r from-violet-600 via-indigo-600 to-cyan-500 text-white flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <div id="modalAvatar" class="w-16 h-16 rounded-2xl bg-white/20 backdrop-blur-md text-white flex items-center justify-center font-extrabold text-xl border-2 border-white/40 shadow-lg overflow-hidden shrink-0">
+                        A
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-lg leading-snug" id="modalTitle">Detail Data</h3>
+                        <p class="text-xs text-indigo-100 font-medium" id="modalSubtitle">Arsip Buku Induk</p>
+                    </div>
+                </div>
+                <button onclick="closeDetailModal()" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center transition shrink-0">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Isi Modal -->
+            <div id="modalContent" class="p-6 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3.5 bg-slate-50/50 dark:bg-slate-950/30">
+                <!-- Diisi secara dinamis oleh JS -->
+            </div>
+
+            <!-- Footer Modal -->
+            <div class="px-6 py-3.5 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex justify-end">
+                <button onclick="closeDetailModal()" class="px-5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-sm font-semibold transition">
+                    Tutup Profil
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Pengaturan & Panduan Koneksi -->
+    <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm no-print" onclick="closeSettingsModal(event)">
+        <div class="bg-white dark:bg-slate-800 rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden" onclick="event.stopPropagation()">
+            <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between">
+                <h3 class="font-bold text-lg">Pengaturan Sumber Data</h3>
+                <button onclick="closeSettingsModal()" class="w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">ID Google Spreadsheet</label>
+                    <input type="text" id="inputSheetId" value="178IIzTyMO8UjoG1jMRy4rmSTpalec-BJmU0kY8eCfyw"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Nama Sheet / Tab (Opsional)</label>
+                    <input type="text" id="inputSheetName" placeholder="Kosongkan untuk sheet pertama (default)"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                </div>
+                <div class="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-4 text-xs text-blue-800 dark:text-blue-300 space-y-1.5">
+                    <p class="font-bold"><i class="fa-solid fa-circle-info mr-1"></i> Agar sinkronisasi otomatis berfungsi:</p>
+                    <ol class="list-decimal list-inside space-y-1">
+                        <li>Buka Google Spreadsheet Anda.</li>
+                        <li>Klik tombol <b>Bagikan (Share)</b> di kanan atas.</li>
+                        <li>Ubah akses umum menjadi <b>Siapa saja yang memiliki link (Pelihat)</b>.</li>
+                        <li>Setiap isian Google Form baru akan otomatis muncul di aplikasi ini dalam 15 detik!</li>
+                    </ol>
+                </div>
+            </div>
+            <div class="px-6 py-4 border-t border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/50 flex justify-end space-x-2">
+                <button onclick="closeSettingsModal()" class="px-4 py-2 rounded-xl text-sm font-medium hover:bg-slate-200 dark:hover:bg-slate-700 transition">Batal</button>
+                <button onclick="saveSettings()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium transition">Simpan & Muat Ulang</button>
             </div>
         </div>
     </div>
 
     <script>
-        // Data lengkap 15 santri
-        const dataSantri = [
-            {
-                capWaktu: "27/12/2026 18:16:36",
-                nama: "Qirani Putri",
-                foto: "https://drive.google.com/open?id=1qEmlXp_qdEU9Xdgsu2kBsklkPkPojg5c",
-                nik: "1602235806180001",
-                tempatLahir: "Talang Pangeran",
-                tanggalLahir: "18/06/2018",
-                kelas: "3 SD",
-                kelompok: "A",
-                diterima: "15/07/2026",
-                namaAyah: "Darmawi Husni",
-                nikAyah: "1602025502900001",
-                tahunLahirAyah: "1989",
-                pendidikanAyah: "S2",
-                pekerjaanAyah: "PNS",
-                namaIbu: "Yesi Ratnasari",
-                nikIbu: "1602234108920001",
-                tahunLahirIbu: "1992",
-                pendidikanIbu: "S1/D4",
-                alamat: "Kampung 3 Desa Talang Pangeran"
-            },
-            {
-                capWaktu: "27/12/2026 18:32:58",
-                nama: "Aqila Mutiara Ramadhan",
-                foto: "https://drive.google.com/open?id=10uApM5NjJ9mPz1o9mm7Iv_jZWgdMgA8p",
-                nik: "1602234806170001",
-                tempatLahir: "Kayuagung",
-                tanggalLahir: "08/06/2017",
-                kelas: "4 SD",
-                kelompok: "B",
-                diterima: "01/08/2026",
-                namaAyah: "Ilman",
-                nikAyah: "1602231004850002",
-                tahunLahirAyah: "1980",
-                pendidikanAyah: "SD/MI",
-                pekerjaanAyah: "Petani",
-                namaIbu: "Suryani",
-                nikIbu: "1602234711860001",
-                tahunLahirIbu: "1985",
-                pendidikanIbu: "S1/D4",
-                alamat: "Kampung 1 Desa Talang Pangeran"
-            },
-            {
-                capWaktu: "27/12/2026 18:53:33",
-                nama: "M. Zian Farizki",
-                foto: "https://drive.google.com/open?id=1yWFs8MnyXznGgntw-RNgOFMwb1K_m8uf",
-                nik: "1602230703190001",
-                tempatLahir: "Pedamaran",
-                tanggalLahir: "07/03/2019",
-                kelas: "2 SD",
-                kelompok: "B",
-                diterima: "15/07/2025",
-                namaAyah: "Zaenal Abidin",
-                nikAyah: "1607151501930001",
-                tahunLahirAyah: "1993",
-                pendidikanAyah: "SMA/MA/SMK",
-                pekerjaanAyah: "Wiraswasta",
-                namaIbu: "Nuzul Arlita",
-                nikIbu: "3214016403920008",
-                tahunLahirIbu: "1992",
-                pendidikanIbu: "SMA/MA/SMK",
-                alamat: "Kampung 1 Desa Talang Pangeran"
-            },
-            {
-                capWaktu: "27/12/2026 19:14:43",
-                nama: "Zacky Setiawan",
-                foto: "https://drive.google.com/open?id=11T_PvDr4erIlwX2E7cP0mdzqBvJbGHGe",
-                nik: "1602232601170001",
-                tempatLahir: "Kayuagung",
-                tanggalLahir: "26/01/2017",
-                kelas: "4 SD",
-                kelompok: "A",
-                diterima: "15/07/2025",
-                namaAyah: "Umiryadi",
-                nikAyah: "1602231608710001",
-                tahunLahirAyah: "1971",
-                pendidikanAyah: "SMA/MA/SMK",
-                pekerjaanAyah: "Petani",
-                namaIbu: "Evalina",
-                nikIbu: "1602235504790001",
-                tahunLahirIbu: "1979",
-                pendidikanIbu: "SMP/MTs",
-                alamat: "Kampung 1 Desa Talang Pangeran"
-            },
-            {
-                capWaktu: "27/12/2026 19:15:31",
-                nama: "Faiha Nada Zalfa",
-                foto: "https://drive.google.com/open?id=1yYagXWyBCRQBeu3YLCa-angMb_gF7_9F",
-                nik: "1692236203190003",
-                tempatLahir: "Kayuagung",
-                tanggalLahir: "22/03/2019",
-                kelas: "3 SD",
-                kelompok: "A",
-                diterima: "04/09/2026",
-                namaAyah: "Feriyadi",
-                nikAyah: "1602232401850001",
-                tahunLahirAyah: "1985",
-                pendidikanAyah: "SMA/MA/SMK",
-                pekerjaanAyah: "Karyawan Swasta",
-                namaIbu: "Farida",
-                nikIbu: "1602234705920002",
-                tahunLahirIbu: "1992",
-                pendidikanIbu: "SMP/MTs",
-                alamat: "Kampung 1 Desa Talang Pangeran"
-            },
-            {
-                capWaktu: "27/12/2026 19:15:52",
-                nama: "Alifa Febriani",
-                foto: "https://drive.google.com/open?id=1ZxeBXdxsWIFF3voKr5rJHxYxZOJjUFKh",
-                nik: "1602235702160001",
-                tempatLahir: "Ogan Komering Ilir",
-                tanggalLahir: "17/02/2017",
-                kelas: "5 SD",
-                kelompok: "B",
-                diterima: "13/07/2026",
-                namaAyah: "Muhalif Alm",
-                nikAyah: "1602234303860002",
-                tahunLahirAyah: "1986",
-                pendidikanAyah: "SD/MI",
-                pekerjaanAyah: "Petani",
-                namaIbu: "Isnani",
-                nikIbu: "1602234303860002",
-                tahunLahirIbu: "1986",
-                pendidikanIbu: "SMA/MA/SMK",
-                alamat: "Kampung 3 Desa Talang Pangeran"
-            },
-            {
-                capWaktu: "27/12/2026 19:19:04",
-                nama: "Lakeisha Farannisa Arief",
-                foto: "https://drive.google.com/open?id=1i09QOX2R4lKYYtOdBbFL0bkfxsR4yyq0",
-                nik: "1602235201150001",
-                tempatLahir: "Purwakarta",
-                tanggalLahir: "12/01/2015",
-                kelas: "6 SD",
-                kelompok: "B",
-                diterima: "15/07/2025",
-                namaAyah: "Arief Febriansyah",
-                nikAyah: "3214016711910007",
-                tahunLahirAyah: "1992",
-                pendidikanAyah: "SMA/MA/SMK",
-                pekerjaanAyah: "Petani",
-                namaIbu: "Sri Devi",
-                nikIbu: "1602236711910002",
-                tahunLahirIbu: "1991",
-                pendidikanIbu: "SMA/MA/SMK",
-                alamat: "Kampung 2 Desa Talang Pangeran"
-            },
-            {
-                capWaktu: "27/12/2026 19:29:27",
-                nama: "Nuraini Febrianti",
-                foto: "https://drive.google.com/open?id=1S7oNfKlMFEnqMGk9LI6yGPOhvHMXvHuv",
-                nik: "1602234902130002",
-                tempatLahir: "Kayuagung",
-                tanggalLahir: "09/05/2012",
-                kelas: "9 (3 SMP)",
-                kelompok: "A",
-                diterima: "15/07/2026",
-                namaAyah: "Carles",
-                nikAyah: "1602232402720001",
-                tahunLahirAyah: "1972",
-                pendidikanAyah: "SD/MI",
-                pekerjaanAyah: "Petani",
-                namaIbu: "Rukmini",
-                nikIbu: "1602236907730001",
-                tahunLahirIbu: "1973",
-                pendidikanIbu: "SMA/MA/SMK",
-                alamat: "Kampung 3 Desa Talang Pangeran"
-            },
-            {
-                capWaktu: "27/12/2026 19:31:11",
-                nama: "Muhammad Al Kahfi",
-                foto: "https://drive.google.com/open?id=1bXXwjdA5_zUHmwLtcgTkZeoSLB6DahJd",
-                nik: "1602233003180001",
-                tempatLahir: "Kayuagung",
-                tanggalLahir: "30/03/2018",
-                kelas: "3 SD",
-                kelompok: "A",
-                diterima: "15/07/2026",
-                namaAyah: "Adirin",
-                nikAyah: "1602231210900001",
-                tahunLahirAyah: "1990",
-                pendidikanAyah: "SMA/MA/SMK",
-                pekerjaanAyah: "Wiraswasta",
-                namaIbu: "Tia Laili Patona",
-                nikIbu: "1602234701940001",
-                tahunLahirIbu: "1994",
-                pendidikanIbu: "S1/D4",
-                alamat: "Kampung 3 Desa Talang Pangeran"
-            },
-            {
-                capWaktu: "27/12/2026 19:42:37",
-                nama: "Ahmad Muazril Majid",
-                foto: "https://drive.google.com/open?id=1kpiz4zi_Jd2gz2CAomNvqshEA5hbGvss",
-                nik: "1602233103190001",
-                tempatLahir: "Pedamaran",
-                tanggalLahir: "31/03/2019",
-                kelas: "2 SD",
-                kelompok: "B",
-                diterima: "15/07/2026",
-                namaAyah: "Musmulyono Siswantoro",
-                nikAyah: "1805281510800001",
-                tahunLahirAyah: "1980",
-                pendidikanAyah: "SMA/MA/SMK",
-                pekerjaanAyah: "Petani",
-                namaIbu: "Ziadah",
-                nikIbu: "1805286408820001",
-                tahunLahirIbu: "1982",
-                pendidikanIbu: "SMA/MA/SMK",
-                alamat: "Kampung 2 Desa Talang Pangeran"
-            },
-            {
-                capWaktu: "27/12/2026 19:53:29",
-                nama: "Adelia Aristi",
-                foto: "https://drive.google.com/open?id=1Sqp5JFXU3VTr86NzK0kCh-bNxHMMBG95",
-                nik: "1602234202180002",
-                tempatLahir: "Serinanti",
-                tanggalLahir: "02/02/2018",
-                kelas: "3 SD",
-                kelompok: "A",
-                diterima: "15/07/2026",
-                namaAyah: "Candra",
-                nikAyah: "1602231007900001",
-                tahunLahirAyah: "1990",
-                pendidikanAyah: "SD/MI",
-                pekerjaanAyah: "Wiraswasta",
-                namaIbu: "Riska Wati",
-                nikIbu: "1602235803920002",
-                tahunLahirIbu: "1992",
-                pendidikanIbu: "SMA/MA/SMK",
-                alamat: "Kampung 3 Desa Talang Pangeran"
-            },
-            {
-                capWaktu: "27/12/2026 20:09:04",
-                nama: "Tria Apriyani",
-                foto: "https://drive.google.com/open?id=1B0iRYjTFlyxhuMokWUz2AhZSeoA0m0H5",
-                nik: "1602236004150002",
-                tempatLahir: "Kayuagung",
-                tanggalLahir: "20/04/2015",
-                kelas: "6 SD",
-                kelompok: "A",
-                diterima: "17/07/2026",
-                namaAyah: "Sumardi",
-                nikAyah: "1602232606750001",
-                tahunLahirAyah: "1975",
-                pendidikanAyah: "SD/MI",
-                pekerjaanAyah: "Petani",
-                namaIbu: "Badria",
-                nikIbu: "1602235708810001",
-                tahunLahirIbu: "1981",
-                pendidikanIbu: "SD/MI",
-                alamat: "Kampung 1 Desa Talang Pangeran"
-            },
-            {
-                capWaktu: "27/12/2026 21:07:57",
-                nama: "Nayril Humairah",
-                foto: "https://drive.google.com/open?id=1Rx6UN7-ii1n3Ctf0IYvJBk-gad11VUyf",
-                nik: "1602235309190001",
-                tempatLahir: "Ogan Komering Ilir",
-                tanggalLahir: "18/09/2019",
-                kelas: "2 SD",
-                kelompok: "A",
-                diterima: "15/07/2026",
-                namaAyah: "Pebri Hari Yansah",
-                nikAyah: "1602230902900005",
-                tahunLahirAyah: "1990",
-                pendidikanAyah: "SMA/MA/SMK",
-                pekerjaanAyah: "Wiraswasta",
-                namaIbu: "Nemi Puspita Sari",
-                nikIbu: "1603196503950001",
-                tahunLahirIbu: "1995",
-                pendidikanIbu: "D1–D3",
-                alamat: "Kampung 1 Desa Talang Pangeran"
-            },
-            {
-                capWaktu: "27/12/2026 21:45:34",
-                nama: "M. Rizky Alfatih",
-                foto: "https://drive.google.com/open?id=1v4gVugiEJgMZUZwCHTMobNeg9EHg8V6-",
-                nik: "1602230105120003",
-                tempatLahir: "Kayuagung",
-                tanggalLahir: "01/05/2012",
-                kelas: "9 (3 SMP)",
-                kelompok: "A",
-                diterima: "15/07/2025",
-                namaAyah: "Ali Akbar",
-                nikAyah: "1602232509800002",
-                tahunLahirAyah: "1980",
-                pendidikanAyah: "D1–D3",
-                pekerjaanAyah: "Petani",
-                namaIbu: "Yunita Turisia",
-                nikIbu: "1602235706750002",
-                tahunLahirIbu: "1975",
-                pendidikanIbu: "S1/D4",
-                alamat: "Kampung 1 Desa Talang Pangeran"
-            },
-            {
-                capWaktu: "27/12/2026 22:01:15",
-                nama: "Nurizka Alfatimah",
-                foto: "https://drive.google.com/open?id=1yPUNnC6qZ63Tsq3y7y-fNjHFfozUS6JZ",
-                nik: "1602235710160001",
-                tempatLahir: "Kayuagung",
-                tanggalLahir: "17/10/2016",
-                kelas: "4 SD",
-                kelompok: "B",
-                diterima: "15/07/2025",
-                namaAyah: "Ali Akbar",
-                nikAyah: "1602232509800002",
-                tahunLahirAyah: "1980",
-                pendidikanAyah: "D1–D3",
-                pekerjaanAyah: "Petani",
-                namaIbu: "Yunita Turisia",
-                nikIbu: "1602235706750002",
-                tahunLahirIbu: "1975",
-                pendidikanIbu: "S1/D4",
-                alamat: "Kampung 1 Desa Talang Pangeran"
-            }
+        // Konfigurasi Utama & State Global
+        let SHEET_ID = '178IIzTyMO8UjoG1jMRy4rmSTpalec-BJmU0kY8eCfyw';
+        let SHEET_NAME = '';
+        const REFRESH_INTERVAL = 15; // dalam detik
+        let countdownTimer = REFRESH_INTERVAL;
+        let autoRefreshEnabled = true;
+        let timerId = null;
+
+        let rawHeaders = [];
+        let rawData = [];
+        let filteredData = [];
+
+        // Data contoh (Demo) jika Spreadsheet belum dipublikasikan
+        const demoHeaders = ['Timestamp', 'NIS', 'Nama Lengkap', 'Jenis Kelamin', 'Kelas', 'Alamat'];
+        const demoData = [
+            ['2026-12-28 06:00:00', '2026001', 'Ahmad Fauzi', 'Laki-laki', 'X IPA 1', 'Jl. Merdeka No. 12'],
+            ['2026-12-28 06:10:00', '2026002', 'Siti Aminah', 'Perempuan', 'X IPA 1', 'Jl. Sudirman No. 45'],
+            ['2026-12-28 06:20:00', '2026003', 'Budi Santoso', 'Laki-laki', 'X IPS 2', 'Jl. Diponegoro No. 8']
         ];
 
-        // Palet warna kartu bernuansa Islami
-        const cardThemes = [
-            { bar: "from-emerald-600 to-teal-500", ring: "from-emerald-400 to-amber-300", badge: "bg-emerald-50 text-emerald-700 border-emerald-200", hex: "059669" },
-            { bar: "from-amber-500 to-orange-500", ring: "from-amber-400 to-rose-400", badge: "bg-amber-50 text-amber-800 border-amber-200", hex: "d97706" },
-            { bar: "from-sky-600 to-indigo-600", ring: "from-sky-400 to-indigo-400", badge: "bg-sky-50 text-sky-700 border-sky-200", hex: "0284c7" },
-            { bar: "from-rose-500 to-pink-600", ring: "from-rose-400 to-amber-300", badge: "bg-rose-50 text-rose-700 border-rose-200", hex: "e11d48" },
-            { bar: "from-purple-600 to-indigo-600", ring: "from-purple-400 to-pink-400", badge: "bg-purple-50 text-purple-700 border-purple-200", hex: "7c3aed" }
-        ];
-
-        // Ekstrak ID Google Drive untuk CDN gambar
-        function getDrivePhotoUrl(driveUrl) {
-            if (!driveUrl || typeof driveUrl !== 'string') return '';
-            const match = driveUrl.match(/[?&]id=([^&]+)/) || driveUrl.match(/\/d\/([^/]+)/);
-            return match && match[1] ? `https://lh3.googleusercontent.com/d/${match[1]}=s400` : driveUrl;
+        // Membuat URL JSONP langsung dari Google Sheets (Bebas CORS untuk file lokal)
+        function getJsonpUrl(callbackName) {
+            const base = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=responseHandler:${callbackName}`;
+            const url = SHEET_NAME ? `${base}&sheet=${encodeURIComponent(SHEET_NAME)}` : base;
+            // Tambahkan timestamp untuk menghindari cache browser agar data selalu terbaru
+            return `${url}&_=${new Date().getTime()}`;
         }
 
-        // Buat URL avatar inisial sebagai fallback terakhir
-        function getAvatarFallback(nama, bgHex) {
-            const cleanName = encodeURIComponent(nama || 'Santri');
-            return `https://ui-avatars.com/api/?name=${cleanName}&background=${bgHex}&color=ffffff&size=256&bold=true`;
-        }
+        // Mengambil data dari Google Sheets menggunakan JSONP (Berfungsi meski dibuka dari file lokal)
+        function fetchSheetData(isManual = false) {
+            const refreshIcon = document.getElementById('refreshIcon');
+            const statusText = document.getElementById('statusText');
+            const statusDot = document.getElementById('statusDot');
+            const alertBanner = document.getElementById('alertBanner');
 
-        // Penanganan error foto profil (fallback multi-jalur Google Drive -> avatar inisial)
-        function handlePhotoError(img, driveUrl, fallbackUrl) {
-            if (!img) return;
-            if (!img.dataset.retry && typeof driveUrl === 'string' && driveUrl.trim() !== '') {
-                img.dataset.retry = '1';
-                const match = driveUrl.match(/[?&]id=([^&]+)/) || driveUrl.match(/\/d\/([^/]+)/);
-                if (match && match[1]) {
-                    img.src = `https://drive.google.com/thumbnail?id=${match[1]}&sz=w400`;
-                    return;
+            if (isManual) refreshIcon.classList.add('fa-spin');
+            statusText.innerText = 'Menyinkronkan data...';
+
+            const callbackName = 'gvizCallback_' + new Date().getTime();
+            const script = document.createElement('script');
+            let isHandled = false;
+
+            // Timeout jika Google tidak merespons dalam 8 detik
+            const timeoutId = setTimeout(() => {
+                if (!isHandled) {
+                    isHandled = true;
+                    cleanup();
+                    refreshIcon.classList.remove('fa-spin');
+                    handleConnectionError();
                 }
+            }, 8000);
+
+            function cleanup() {
+                clearTimeout(timeoutId);
+                if (script.parentNode) script.parentNode.removeChild(script);
+                delete window[callbackName];
             }
-            img.onerror = null;
-            if (fallbackUrl) {
-                img.src = fallbackUrl;
-            }
+
+            window[callbackName] = function(response) {
+                if (isHandled) return;
+                isHandled = true;
+                cleanup();
+                refreshIcon.classList.remove('fa-spin');
+
+                if (response && response.status === 'ok' && response.table) {
+                    alertBanner.classList.add('hidden');
+                    const table = response.table;
+
+                    // Ambil header dari label kolom
+                    rawHeaders = table.cols.map(col => col.label || col.id || 'Kolom');
+
+                    // Ambil baris data (format nilai 'f' untuk tanggal/angka terformat, atau 'v' untuk nilai asli)
+                    const rows = (table.rows || []).map(rowObj => {
+                        return (rowObj.c || []).map(cell => {
+                            if (!cell) return '';
+                            return cell.f !== undefined && cell.f !== null ? String(cell.f) : (cell.v !== undefined && cell.v !== null ? String(cell.v) : '');
+                        });
+                    }).filter(row => row.some(cell => cell && cell.trim() !== ''));
+
+                    const oldCount = rawData.length;
+                    const isNewData = oldCount > 0 && rows.length > oldCount;
+                    rawData = rows;
+
+                    statusDot.className = 'w-2 h-2 rounded-full bg-emerald-500 live-dot';
+                    statusText.innerText = isNewData ? `Data baru masuk! (${rows.length} baris)` : 'Terhubung (Live)';
+
+                    if (isNewData) {
+                        showToast(`Yeay! ${rows.length - oldCount} data baru berhasil masuk!`);
+                    } else if (isManual) {
+                        showToast('Data berhasil disinkronkan');
+                    }
+
+                    updateStats();
+                    renderTableHeader();
+                    applyFilters();
+                } else {
+                    handleConnectionError();
+                }
+                countdownTimer = REFRESH_INTERVAL;
+            };
+
+            script.onerror = function() {
+                if (isHandled) return;
+                isHandled = true;
+                cleanup();
+                refreshIcon.classList.remove('fa-spin');
+                handleConnectionError();
+            };
+
+            script.src = getJsonpUrl(callbackName);
+            document.body.appendChild(script);
         }
 
-        // Inisialisasi elemen DOM
-        const searchInput = document.getElementById('searchInput');
-        const filterKelas = document.getElementById('filterKelas');
-        const filterKelompok = document.getElementById('filterKelompok');
-        const gridView = document.getElementById('gridView');
-        const tableView = document.getElementById('tableView');
-        const tableBody = document.getElementById('tableBody');
-        const emptyState = document.getElementById('emptyState');
-        const btnGrid = document.getElementById('btnGrid');
-        const btnTable = document.getElementById('btnTable');
-        let currentMode = 'grid';
+        // Menangani kondisi jika Spreadsheet belum publik / gagal dimuat
+        function handleConnectionError() {
+            const statusText = document.getElementById('statusText');
+            const statusDot = document.getElementById('statusDot');
+            const alertBanner = document.getElementById('alertBanner');
 
-        // Isi opsi filter kelas secara dinamis
-        function populateKelasFilter() {
-            const kelasList = [...new Set(dataSantri.map(s => s.kelas))].sort();
-            kelasList.forEach(k => {
-                const opt = document.createElement('option');
-                opt.value = k;
-                opt.textContent = `Kelas ${k}`;
-                filterKelas.appendChild(opt);
+            statusDot.className = 'w-2 h-2 rounded-full bg-amber-500';
+            statusText.innerText = 'Mode Demo (Cek Akses Sheet)';
+            alertBanner.classList.remove('hidden');
+
+            if (rawData.length === 0) {
+                rawHeaders = [...demoHeaders];
+                rawData = demoData.map(r => [...r]);
+                updateStats();
+                renderTableHeader();
+                applyFilters();
+            }
+            countdownTimer = REFRESH_INTERVAL;
+        }
+
+        // Memperbarui kartu statistik
+        function updateStats() {
+            document.getElementById('statTotal').innerText = rawData.length;
+            document.getElementById('statCols').innerText = rawHeaders.length;
+            const now = new Date();
+            document.getElementById('statLastUpdate').innerText = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        }
+
+        // Render Header Tabel
+        function renderTableHeader() {
+            const thead = document.getElementById('tableHead');
+            let html = '<tr><th class="py-4 px-5 font-bold text-center w-14">No</th>';
+            rawHeaders.forEach(header => {
+                html += `<th class="py-4 px-5 font-bold whitespace-nowrap">${escapeHtml(header)}</th>`;
             });
+            html += '</tr>';
+            thead.innerHTML = html;
         }
 
-        // Perbarui statistik ringkas
-        function updateStats(list) {
-            document.getElementById('headerCount').textContent = `${list.length} Santri`;
-            document.getElementById('statTotal').textContent = list.length;
-            document.getElementById('statKelompokA').textContent = list.filter(s => s.kelompok === 'A').length;
-            document.getElementById('statKelompokB').textContent = list.filter(s => s.kelompok === 'B').length;
-            document.getElementById('statKelas').textContent = new Set(list.map(s => s.kelas)).size;
-        }
+        // Filter Pencarian & Urutan Data
+        function applyFilters() {
+            const query = (document.getElementById('searchInput').value || '').toLowerCase().trim();
+            const sortOrder = document.getElementById('sortSelect').value;
 
-        // Render kartu dan tabel
-        function renderData() {
-            const q = searchInput.value.toLowerCase().trim();
-            const k = filterKelas.value;
-            const klp = filterKelompok.value;
+            let mapped = rawData.map((row, idx) => ({ row, originalIndex: idx }));
 
-            const filtered = dataSantri.filter(s => {
-                const matchText =
-                    s.nama.toLowerCase().includes(q) ||
-                    s.nik.toLowerCase().includes(q) ||
-                    s.namaAyah.toLowerCase().includes(q) ||
-                    s.namaIbu.toLowerCase().includes(q) ||
-                    s.alamat.toLowerCase().includes(q);
-                const matchKelas = !k || s.kelas === k;
-                const matchKlp = !klp || s.kelompok === klp;
-                return matchText && matchKelas && matchKlp;
-            });
-
-            updateStats(filtered);
-
-            if (filtered.length === 0) {
-                gridView.innerHTML = '';
-                tableBody.innerHTML = '';
-                emptyState.classList.remove('hidden');
-                return;
+            if (query) {
+                mapped = mapped.filter(item =>
+                    item.row.some(cell => String(cell || '').toLowerCase().includes(query))
+                );
             }
-            emptyState.classList.add('hidden');
 
-            // Render Grid Padat
-            gridView.innerHTML = filtered.map((s) => {
-                const origIdx = dataSantri.indexOf(s);
-                const theme = cardThemes[origIdx % cardThemes.length];
-                const photoSrc = getDrivePhotoUrl(s.foto);
-                const fallbackSrc = getAvatarFallback(s.nama, theme.hex);
-                return `
-                    <article onclick="openModal(${origIdx})"
-                        class="group bg-white rounded-2xl shadow-sm hover:shadow-xl border border-slate-100 overflow-hidden cursor-pointer transition-all duration-300 hover:-translate-y-1 flex flex-col">
-                        <div class="h-1.5 w-full bg-gradient-to-r ${theme.bar}"></div>
-                        <div class="p-3.5 flex-1 flex flex-col gap-2.5">
-                            <div class="flex items-center gap-3">
-                                <div class="w-14 h-14 rounded-2xl p-0.5 bg-gradient-to-br ${theme.ring} shrink-0 shadow-sm">
-                                    <img src="${photoSrc}" alt="${s.nama}" loading="lazy"
-                                         onerror="handlePhotoError(this, '${s.foto}', '${fallbackSrc}')"
-                                         class="w-full h-full object-cover rounded-[14px] bg-slate-100">
-                                </div>
-                                <div class="min-w-0 flex-1">
-                                    <h3 class="font-display font-bold text-slate-800 text-[15px] leading-snug truncate group-hover:text-emerald-700 transition">${s.nama}</h3>
-                                    <p class="text-[11px] text-slate-500 font-mono truncate">${s.nik}</p>
-                                    <div class="flex items-center gap-1.5 mt-1">
-                                        <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full border ${theme.badge}">${s.kelas}</span>
-                                        <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">Klp ${s.kelompok}</span>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="pt-2 border-t border-slate-100 space-y-1 text-[11px] text-slate-600">
-                                <p class="truncate"><i class="fa-solid fa-cake-candles w-4 text-amber-500"></i> ${s.tempatLahir}, ${s.tanggalLahir}</p>
-                                <p class="truncate"><i class="fa-solid fa-user-group w-4 text-emerald-600"></i> ${s.namaAyah} &amp; ${s.namaIbu}</p>
-                                <p class="truncate"><i class="fa-solid fa-location-dot w-4 text-rose-500"></i> ${s.alamat}</p>
-                            </div>
-                        </div>
-                    </article>
-                `;
-            }).join('');
+            if (sortOrder === 'newest') {
+                mapped.reverse();
+            }
 
-            // Render Tabel
-            tableBody.innerHTML = filtered.map((s) => {
-                const origIdx = dataSantri.indexOf(s);
-                const theme = cardThemes[origIdx % cardThemes.length];
-                const photoSrc = getDrivePhotoUrl(s.foto);
-                const fallbackSrc = getAvatarFallback(s.nama, theme.hex);
-                return `
-                    <tr class="hover:bg-emerald-50/50 transition">
-                        <td class="px-4 py-2.5">
-                            <div class="flex items-center gap-2.5">
-                                <img src="${photoSrc}" alt="${s.nama}" loading="lazy"
-                                     onerror="handlePhotoError(this, '${s.foto}', '${fallbackSrc}')"
-                                     class="w-9 h-9 rounded-full object-cover border border-emerald-200 bg-slate-100 shrink-0">
-                                <span class="font-semibold text-slate-800">${s.nama}</span>
-                            </div>
-                        </td>
-                        <td class="px-4 py-2.5 font-mono text-xs text-slate-600">${s.nik}</td>
-                        <td class="px-4 py-2.5">
-                            <span class="text-xs font-semibold px-2 py-0.5 rounded-full border ${theme.badge}">${s.kelas}</span>
-                            <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 ml-1">${s.kelompok}</span>
-                        </td>
-                        <td class="px-4 py-2.5 text-xs text-slate-600">${s.tanggalLahir}</td>
-                        <td class="px-4 py-2.5 text-xs text-slate-600">${s.namaAyah} / ${s.namaIbu}</td>
-                        <td class="px-4 py-2.5 text-center">
-                            <button onclick="openModal(${origIdx})" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium transition">
-                                Detail
-                            </button>
+            filteredData = mapped;
+            document.getElementById('statFiltered').innerText = filteredData.length;
+            renderTableBody();
+        }
+
+        // Daftar warna gradasi elegan untuk avatar inisial
+        const avatarGradients = [
+            'from-rose-500 to-orange-400',
+            'from-violet-600 to-indigo-500',
+            'from-emerald-500 to-teal-400',
+            'from-blue-600 to-cyan-400',
+            'from-fuchsia-500 to-pink-500',
+            'from-amber-500 to-orange-500'
+        ];
+
+        // Konversi otomatis link Google Drive / URL gambar menjadi direct thumbnail
+        function formatPhotoUrl(url) {
+            if (!url || typeof url !== 'string') return '';
+            const trimmed = url.trim();
+            // Deteksi format Google Drive
+            const driveMatch = trimmed.match(/(?:drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?id=|thumbnail\?id=))([a-zA-Z0-9_-]+)/i);
+            if (driveMatch && driveMatch[1]) {
+                return `https://drive.google.com/thumbnail?id=${driveMatch[1]}&sz=w400`;
+            }
+            // Deteksi link gambar langsung
+            if (/^https?:\/\/.+\.(jpg|jpeg|png|webp|gif)(\?.*)?$/i.test(trimmed)) {
+                return trimmed;
+            }
+            return '';
+        }
+
+        // Mencari indeks kolom foto secara otomatis berdasarkan nama header
+        function findPhotoColumnIndex() {
+            return rawHeaders.findIndex(h => /foto|photo|gambar|avatar|pas\s*foto|image|pic/i.test(String(h)));
+        }
+
+        // Membuat elemen HTML Avatar (Foto atau Inisial Berwarna)
+        function buildAvatarHtml(photoUrl, name, sizeClass = 'w-9 h-9 text-xs', colorIdx = 0) {
+            const initials = String(name || 'BI').trim().split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase() || 'BI';
+            const gradient = avatarGradients[colorIdx % avatarGradients.length];
+            const cleanUrl = formatPhotoUrl(photoUrl);
+
+            if (cleanUrl) {
+                return `<div class="${sizeClass} rounded-xl bg-gradient-to-br ${gradient} text-white flex items-center justify-center font-bold shadow-sm overflow-hidden shrink-0 ring-2 ring-white dark:ring-slate-800">
+                    <img src="${escapeHtml(cleanUrl)}" alt="${escapeHtml(initials)}" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                    <span style="display:none;" class="w-full h-full items-center justify-center">${escapeHtml(initials)}</span>
+                </div>`;
+            }
+            return `<div class="${sizeClass} rounded-xl bg-gradient-to-br ${gradient} text-white flex items-center justify-center font-bold shadow-sm shrink-0 ring-2 ring-white dark:ring-slate-800">${escapeHtml(initials)}</div>`;
+        }
+
+        // Render Isi Tabel & Kartu Mobile
+        function renderTableBody() {
+            const tbody = document.getElementById('tableBody');
+            const info = document.getElementById('tableInfo');
+            const mobileContainer = document.getElementById('mobileCardsContainer');
+            const mobileInfo = document.getElementById('mobileInfo');
+            const photoColIdx = findPhotoColumnIndex();
+
+            if (filteredData.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="${rawHeaders.length + 1}" class="py-12 text-center text-slate-500 dark:text-slate-400">
+                            <i class="fa-regular fa-folder-open text-3xl mb-2 opacity-50"></i>
+                            <p>Tidak ada data yang cocok dengan pencarian Anda.</p>
                         </td>
                     </tr>
                 `;
-            }).join('');
+                mobileContainer.innerHTML = `
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl p-8 text-center border border-slate-200/80 dark:border-slate-800 text-slate-500 dark:text-slate-400">
+                        <i class="fa-regular fa-folder-open text-3xl mb-2 opacity-50"></i>
+                        <p class="text-sm">Tidak ada data yang cocok.</p>
+                    </div>
+                `;
+                info.innerText = 'Menampilkan 0 data';
+                mobileInfo.innerText = 'Menampilkan 0 data';
+                return;
+            }
+
+            let html = '';
+            let mobileHtml = '';
+
+            filteredData.forEach((item) => {
+                const rowNumber = item.originalIndex + 1;
+                const photoUrl = photoColIdx >= 0 ? item.row[photoColIdx] : '';
+                const displayName = item.row[2] || item.row[1] || `Data #${rowNumber}`;
+                const subText = item.row[1] && item.row[2] ? item.row[1] : (item.row[4] || `Buku Induk #${rowNumber}`);
+
+                // 1. Baris Tabel (Desktop)
+                html += `<tr onclick="openDetailModal(${item.originalIndex})" class="group hover:bg-indigo-50/60 dark:hover:bg-slate-800/70 cursor-pointer transition-colors">`;
+                html += `<td class="py-3 px-5 text-center font-semibold text-slate-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-400">${rowNumber}</td>`;
+                
+                for (let i = 0; i < rawHeaders.length; i++) {
+                    const cellVal = item.row[i] || '-';
+                    const lowerVal = String(cellVal).toLowerCase();
+                    
+                    if (i === photoColIdx) {
+                        html += `<td class="py-2.5 px-5">${buildAvatarHtml(photoUrl, displayName, 'w-10 h-10 text-xs', item.originalIndex)}</td>`;
+                    } else if (lowerVal === 'laki-laki' || lowerVal === 'l') {
+                        html += `<td class="py-3.5 px-5 whitespace-nowrap"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300"><i class="fa-solid fa-mars mr-1.5 text-[10px]"></i>${escapeHtml(cellVal)}</span></td>`;
+                    } else if (lowerVal === 'perempuan' || lowerVal === 'p') {
+                        html += `<td class="py-3.5 px-5 whitespace-nowrap"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300"><i class="fa-solid fa-venus mr-1.5 text-[10px]"></i>${escapeHtml(cellVal)}</span></td>`;
+                    } else {
+                        const isBold = (i === 1 || i === 2) ? 'font-bold text-slate-900 dark:text-white' : 'text-slate-600 dark:text-slate-300';
+                        html += `<td class="py-3.5 px-5 whitespace-nowrap max-w-xs truncate ${isBold}">${escapeHtml(cellVal)}</td>`;
+                    }
+                }
+                html += '</tr>';
+
+                // 2. Kartu Profil (Handphone)
+                const extraVal = item.row[4] || item.row[3] || '';
+                mobileHtml += `
+                    <div onclick="openDetailModal(${item.originalIndex})" class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm active:scale-[0.98] transition-transform flex items-center space-x-3.5 cursor-pointer">
+                        ${buildAvatarHtml(photoUrl, displayName, 'w-12 h-12 text-sm', item.originalIndex)}
+                        <div class="flex-1 min-w-0">
+                            <h4 class="font-bold text-slate-900 dark:text-white text-sm truncate">${escapeHtml(displayName)}</h4>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">${escapeHtml(subText)}</p>
+                            ${extraVal ? `<span class="inline-block mt-1.5 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-300">${escapeHtml(extraVal)}</span>` : ''}
+                        </div>
+                        <div class="w-8 h-8 rounded-xl bg-slate-50 dark:bg-slate-800 flex items-center justify-center text-slate-400 shrink-0">
+                            <i class="fa-solid fa-chevron-right text-xs"></i>
+                        </div>
+                    </div>
+                `;
+            });
+
+            tbody.innerHTML = html;
+            mobileContainer.innerHTML = mobileHtml;
+            info.innerText = `Menampilkan ${filteredData.length} dari ${rawData.length} total data`;
+            mobileInfo.innerText = `Menampilkan ${filteredData.length} dari ${rawData.length} data • Ketuk kartu untuk detail`;
         }
 
-        // Buka modal detail santri
-        function openModal(index) {
-            const s = dataSantri[index];
-            const theme = cardThemes[index % cardThemes.length];
-            const photoSrc = getDrivePhotoUrl(s.foto);
-            const fallbackSrc = getAvatarFallback(s.nama, theme.hex);
+        // Modal Detail Profil
+        function openDetailModal(originalIndex) {
+            const row = rawData[originalIndex];
+            if (!row) return;
 
-            const modalHeader = document.getElementById('modalHeader');
-            modalHeader.className = `p-5 text-white relative flex items-center gap-4 shrink-0 bg-gradient-to-r ${theme.bar}`;
+            const photoColIdx = findPhotoColumnIndex();
+            const photoUrl = photoColIdx >= 0 ? row[photoColIdx] : '';
+            const displayName = row[2] || row[1] || `Data Induk #${originalIndex + 1}`;
+            document.getElementById('modalTitle').innerText = displayName;
+            document.getElementById('modalSubtitle').innerText = `Nomor Urut Buku Induk: #${originalIndex + 1}`;
+            
+            // Foto Profil atau Inisial Avatar Berwarna
+            const avatarEl = document.getElementById('modalAvatar');
+            const initials = String(displayName).trim().split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase() || 'BI';
+            const cleanPhoto = formatPhotoUrl(photoUrl);
+            if (cleanPhoto) {
+                avatarEl.innerHTML = `<img src="${escapeHtml(cleanPhoto)}" alt="${escapeHtml(initials)}" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"><span style="display:none;" class="w-full h-full items-center justify-center">${escapeHtml(initials)}</span>`;
+            } else {
+                avatarEl.innerHTML = escapeHtml(initials);
+            }
 
-            const modalPhoto = document.getElementById('modalPhoto');
-            modalPhoto.dataset.retry = '';
-            modalPhoto.onerror = function() { handlePhotoError(this, s.foto, fallbackSrc); };
-            modalPhoto.src = photoSrc;
-
-            document.getElementById('modalNama').textContent = s.nama;
-            document.getElementById('modalNik').textContent = `NIK: ${s.nik}`;
-            document.getElementById('modalKelas').textContent = `Kelas ${s.kelas}`;
-            document.getElementById('modalKelompok').textContent = `Kelompok ${s.kelompok}`;
-            document.getElementById('modalAlamat').textContent = s.alamat;
-            document.getElementById('modalDriveLink').href = s.foto;
-
-            document.getElementById('modalIdentitas').innerHTML = `
-                <div><p class="text-[11px] text-slate-500">Tempat, Tanggal Lahir</p><p class="font-semibold text-slate-800">${s.tempatLahir}, ${s.tanggalLahir}</p></div>
-                <div><p class="text-[11px] text-slate-500">Diterima di Sekolah</p><p class="font-semibold text-slate-800">${s.diterima}</p></div>
-                <div><p class="text-[11px] text-slate-500">Cap Waktu Pendaftaran</p><p class="font-semibold text-slate-800">${s.capWaktu}</p></div>
-                <div><p class="text-[11px] text-slate-500">Kelas &amp; Kelompok</p><p class="font-semibold text-slate-800">${s.kelas} — Kelompok ${s.kelompok}</p></div>
-            `;
-
-            document.getElementById('modalAyah').innerHTML = `
-                <div><p class="text-[11px] text-slate-500">Nama Lengkap</p><p class="font-semibold text-slate-800">${s.namaAyah}</p></div>
-                <div><p class="text-[11px] text-slate-500">NIK Ayah</p><p class="font-mono text-xs text-slate-700">${s.nikAyah}</p></div>
-                <div class="grid grid-cols-2 gap-2">
-                    <div><p class="text-[11px] text-slate-500">Tahun Lahir</p><p class="font-medium text-slate-800">${s.tahunLahirAyah}</p></div>
-                    <div><p class="text-[11px] text-slate-500">Pendidikan</p><p class="font-medium text-slate-800">${s.pendidikanAyah}</p></div>
-                </div>
-                <div><p class="text-[11px] text-slate-500">Pekerjaan</p><p class="font-medium text-slate-800">${s.pekerjaanAyah}</p></div>
-            `;
-
-            document.getElementById('modalIbu').innerHTML = `
-                <div><p class="text-[11px] text-slate-500">Nama Lengkap</p><p class="font-semibold text-slate-800">${s.namaIbu}</p></div>
-                <div><p class="text-[11px] text-slate-500">NIK Ibu</p><p class="font-mono text-xs text-slate-700">${s.nikIbu}</p></div>
-                <div class="grid grid-cols-2 gap-2">
-                    <div><p class="text-[11px] text-slate-500">Tahun Lahir</p><p class="font-medium text-slate-800">${s.tahunLahirIbu}</p></div>
-                    <div><p class="text-[11px] text-slate-500">Pendidikan</p><p class="font-medium text-slate-800">${s.pendidikanIbu}</p></div>
-                </div>
-            `;
+            const content = document.getElementById('modalContent');
+            let html = '';
+            rawHeaders.forEach((header, idx) => {
+                if (idx === photoColIdx && cleanPhoto) return; // Sembunyikan link mentah foto jika foto sudah tampil di header
+                const val = row[idx] || '-';
+                html += `
+                    <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/70 dark:border-slate-800 shadow-sm">
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-indigo-500 dark:text-indigo-400 mb-1">${escapeHtml(header)}</p>
+                        <p class="text-sm font-semibold text-slate-800 dark:text-slate-100 break-words">${escapeHtml(val)}</p>
+                    </div>
+                `;
+            });
+            content.innerHTML = html;
 
             const modal = document.getElementById('detailModal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
         }
 
-        // Tutup modal
-        function closeModal() {
+        function closeDetailModal(e) {
             const modal = document.getElementById('detailModal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
         }
 
-        // Tutup modal saat klik di luar kotak
-        document.getElementById('detailModal').addEventListener('click', (e) => {
-            if (e.target.id === 'detailModal') closeModal();
+        // Modal Pengaturan
+        function openSettingsModal() {
+            const modal = document.getElementById('settingsModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeSettingsModal() {
+            const modal = document.getElementById('settingsModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function saveSettings() {
+            const newId = document.getElementById('inputSheetId').value.trim();
+            const newName = document.getElementById('inputSheetName').value.trim();
+            if (newId) {
+                SHEET_ID = newId;
+                SHEET_NAME = newName;
+                document.getElementById('openSheetLink').href = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/edit`;
+                closeSettingsModal();
+                fetchSheetData(true);
+            }
+        }
+
+        // Timer Auto-Refresh
+        function startTimer() {
+            if (timerId) clearInterval(timerId);
+            timerId = setInterval(() => {
+                if (!autoRefreshEnabled) return;
+                countdownTimer--;
+                document.getElementById('countdown').innerText = countdownTimer;
+                if (countdownTimer <= 0) {
+                    fetchSheetData(false);
+                }
+            }, 1000);
+        }
+
+        // Toggle Auto-Refresh
+        function toggleAutoRefresh() {
+            autoRefreshEnabled = !autoRefreshEnabled;
+            const btn = document.getElementById('btnAutoRefresh');
+            if (autoRefreshEnabled) {
+                btn.className = 'flex items-center space-x-2 px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400 border border-emerald-200/80 dark:border-emerald-800/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/40 transition shadow-sm';
+                showToast('Sinkronisasi otomatis diaktifkan');
+            } else {
+                btn.className = 'flex items-center space-x-2 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400 border border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 transition shadow-sm';
+                showToast('Sinkronisasi otomatis dijeda');
+            }
+        }
+
+        // Menampilkan Notifikasi Toast
+        let toastTimeout = null;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').innerText = message;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+            
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        // Keamanan XSS
+        function escapeHtml(text) {
+            return String(text)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        // Toggle Mode Gelap
+        function toggleDarkMode() {
+            const html = document.documentElement;
+            const icon = document.getElementById('themeIcon');
+            if (html.classList.contains('dark')) {
+                html.classList.remove('dark');
+                icon.className = 'fa-solid fa-moon text-sm';
+            } else {
+                html.classList.add('dark');
+                icon.className = 'fa-solid fa-sun text-sm';
+            }
+        }
+
+        // Jalankan saat halaman selesai dimuat
+        window.addEventListener('DOMContentLoaded', () => {
+            fetchSheetData(true);
+            startTimer();
         });
-
-        // Ganti mode tampilan Grid / Tabel
-        btnGrid.addEventListener('click', () => {
-            currentMode = 'grid';
-            gridView.classList.remove('hidden');
-            tableView.classList.add('hidden');
-            btnGrid.className = 'px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-600 text-white transition';
-            btnTable.className = 'px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-emerald-700 transition';
-        });
-
-        btnTable.addEventListener('click', () => {
-            currentMode = 'table';
-            gridView.classList.add('hidden');
-            tableView.classList.remove('hidden');
-            btnTable.className = 'px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-600 text-white transition';
-            btnGrid.className = 'px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-emerald-700 transition';
-        });
-
-        // Event filter & pencarian
-        searchInput.addEventListener('input', renderData);
-        filterKelas.addEventListener('change', renderData);
-        filterKelompok.addEventListener('change', renderData);
-
-        // Jalankan saat halaman siap
-        populateKelasFilter();
-        renderData();
     </script>
 </body>
 </html>
